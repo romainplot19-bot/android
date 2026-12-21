@@ -233,4 +233,15 @@
         android:textColor="@color/widget_secondary_text"
         android:textSize="12sp" />
 
+    <TextView
+        android:id="@+id/next_event_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/no_event"
+        android:textColor="@color/accent"
+        android:textSize="12sp" />
+
 </LinearLayout>

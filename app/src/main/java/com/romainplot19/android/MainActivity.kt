@@ -1,8 +1,10 @@
 package com.romainplot19.android
 
+import android.Manifest
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -12,6 +14,15 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        if (checkSelfPermission(Manifest.permission.READ_CALENDAR) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(
+                arrayOf(Manifest.permission.READ_CALENDAR),
+                REQUEST_READ_CALENDAR
+            )
+        }
 
         val appWidgetId = intent.getIntExtra(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
@@ -43,5 +54,9 @@ class MainActivity : Activity() {
                 finish()
             }
         }
+    }
+
+    companion object {
+        private const val REQUEST_READ_CALENDAR = 1001
     }
 }

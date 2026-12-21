@@ -12,7 +12,8 @@ class WeatherUpdateWorker(
         return try {
             val city = WeatherPreferences.getCity(applicationContext)
             val weather = WeatherRepository().fetchWeather(city)
-            WidgetUpdater.showWeather(applicationContext, weather)
+            val nextEvent = CalendarEventRepository().findNextEvent(applicationContext)
+            WidgetUpdater.showWeather(applicationContext, weather, nextEvent)
             Result.success()
         } catch (exception: Exception) {
             WidgetUpdater.showError(applicationContext)

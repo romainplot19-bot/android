@@ -1,11 +1,16 @@
 package com.romainplot19.android
 
+import android.Manifest
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.text.format.DateFormat
 import android.widget.RemoteViews
+import java.util.Calendar
+import java.util.Date
 
 object WidgetUpdater {
     private val hourTimeIds = intArrayOf(
@@ -47,13 +52,14 @@ object WidgetUpdater {
         )
     }
 
-    fun showWeather(context: Context, weather: Weather) {
+    fun showWeather(context: Context, weather: Weather, nextEvent: CalendarEvent?) {
         update(
             context = context,
             appWidgetIds = allWidgetIds(context),
             city = weather.city,
             condition = WeatherCode.label(weather.weatherCode),
-            weather = weather
+            weather = weather,
+            nextEvent = nextEvent
         )
     }
 
@@ -67,9 +73,25 @@ object WidgetUpdater {
         appWidgetIds: IntArray,
         city: String,
         condition: String,
-        weather: Weather?
+        weather: Weather?,
+        nextEvent: CalendarEvent? = null
     ) {
         val appWidgetManager = AppWidgetManager.getInstance(context)
+        val nextEventText = if (weather == null) {
+            ""
+        } else if (context.checkSelfPermission(Manifest.permission.READ_CALENDAR) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            context.getString(R.string.calendar_permission_required)
+        } else if (nextEvent != null) {
+            context.getString(
+                R.string.next_event_format,
+                nextEvent.title,
+                formatEventTime(context, nextEvent.startTime)
+            )
+        } else {
+            context.getString(R.string.no_event)
+        }
         appWidgetIds.forEach { appWidgetId ->
             val views = RemoteViews(context.packageName, R.layout.weather_widget)
             views.setTextViewText(R.id.city_text, city)
@@ -101,6 +123,7 @@ object WidgetUpdater {
                     context.getString(R.string.wind_format, it.windSpeedKmh)
                 } ?: ""
             )
+            views.setTextViewText(R.id.next_event_text, nextEventText)
             hourTimeIds.indices.forEach { index ->
                 val hour = weather?.hourly?.getOrNull(index)
                 views.setTextViewText(
@@ -123,6 +146,21 @@ object WidgetUpdater {
                 refreshPendingIntent(context, appWidgetId)
             )
             appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+    }
+
+    private fun formatEventTime(context: Context, startTime: Long): String {
+        val date = Date(startTime)
+        val time = DateFormat.getTimeFormat(context).format(date)
+        val now = Calendar.getInstance()
+        val event = Calendar.getInstance().apply { timeInMillis = startTime }
+        return if (
+            now.get(Calendar.YEAR) == event.get(Calendar.YEAR) &&
+            now.get(Calendar.DAY_OF_YEAR) == event.get(Calendar.DAY_OF_YEAR)
+        ) {
+            time
+        } else {
+            "${DateFormat.getMediumDateFormat(context).format(date)} · $time"
         }
     }
 

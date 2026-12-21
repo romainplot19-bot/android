@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Météo Widget</string>
     <string name="widget_label">Météo</string>
-    <string name="widget_description">Température, conditions et prévisions horaires</string>
+    <string name="widget_description">Météo et prochain événement de l’agenda</string>
     <string name="default_city">Paris</string>
     <string name="city_hint">Ville</string>
     <string name="save">Enregistrer</string>
@@ -17,4 +17,7 @@
     <string name="wind_format">Vent : %1$.0f km/h</string>
     <string name="weather_icon_placeholder">🌡️</string>
     <string name="hour_placeholder">--</string>
+    <string name="next_event_format">Prochain : %1$s · %2$s</string>
+    <string name="no_event">Aucun événement à venir</string>
+    <string name="calendar_permission_required">Autorisez l’agenda pour voir le prochain événement</string>
 </resources>
