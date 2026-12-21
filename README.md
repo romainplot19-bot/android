@@ -4,7 +4,7 @@ Widget météo Android écrit en Kotlin.
 
 ## Fonctionnalités
 
-- Widget redimensionnable de style Google avec ville, grande température, icône, conditions, vent et prévisions horaires.
+- Widget redimensionnable de style Google avec agenda à gauche, météo à droite et prévisions horaires en dessous.
 - Prochain événement de l’agenda du téléphone, y compris Google Agenda synchronisé, avec autorisation de lecture.
 - Choix de la ville au moment d’ajouter le widget ou dans l’application.
 - Actualisation manuelle et périodique toutes les 30 minutes.

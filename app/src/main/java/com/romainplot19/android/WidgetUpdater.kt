@@ -77,20 +77,19 @@ object WidgetUpdater {
         nextEvent: CalendarEvent? = null
     ) {
         val appWidgetManager = AppWidgetManager.getInstance(context)
-        val nextEventText = if (weather == null) {
-            ""
+        val (nextEventTitle, nextEventTime) = if (weather == null) {
+            Pair("", "")
         } else if (context.checkSelfPermission(Manifest.permission.READ_CALENDAR) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            context.getString(R.string.calendar_permission_required)
+            Pair(context.getString(R.string.calendar_permission_required), "")
         } else if (nextEvent != null) {
-            context.getString(
-                R.string.next_event_format,
-                nextEvent.title,
+            Pair(
+                nextEvent.title.ifBlank { context.getString(R.string.untitled_event) },
                 formatEventTime(context, nextEvent.startTime)
             )
         } else {
-            context.getString(R.string.no_event)
+            Pair(context.getString(R.string.no_event), "")
         }
         appWidgetIds.forEach { appWidgetId ->
             val views = RemoteViews(context.packageName, R.layout.weather_widget)
@@ -123,7 +122,8 @@ object WidgetUpdater {
                     context.getString(R.string.wind_format, it.windSpeedKmh)
                 } ?: ""
             )
-            views.setTextViewText(R.id.next_event_text, nextEventText)
+            views.setTextViewText(R.id.next_event_title, nextEventTitle)
+            views.setTextViewText(R.id.next_event_time, nextEventTime)
             hourTimeIds.indices.forEach { index ->
                 val hour = weather?.hourly?.getOrNull(index)
                 views.setTextViewText(
