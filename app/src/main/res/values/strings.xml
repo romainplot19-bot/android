@@ -21,4 +21,12 @@
     <string name="no_event">Aucun événement à venir</string>
     <string name="untitled_event">Sans titre</string>
     <string name="calendar_permission_required">Autorisez l’agenda pour voir le prochain événement</string>
+    <string name="tv_widget_title">Programme TV</string>
+    <string name="tv_widget_description">Programme des chaînes françaises</string>
+    <string name="tv_channel_placeholder">Chaîne</string>
+    <string name="tv_loading">Actualisation…</string>
+    <string name="tv_error">Programme indisponible</string>
+    <string name="tv_no_program">Programme indisponible</string>
+    <string name="tv_current_format">%1$s · %2$s</string>
+    <string name="tv_next_format">puis %1$s · %2$s</string>
 </resources>

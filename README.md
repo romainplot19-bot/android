@@ -1,14 +1,16 @@
 # android
 
-Widget météo Android écrit en Kotlin.
+Widgets Android écrits en Kotlin.
 
 ## Fonctionnalités
 
-- Widget redimensionnable de style Google avec agenda à gauche, météo à droite et prévisions horaires en dessous.
+- Widget météo de style Google avec agenda à gauche, météo à droite et prévisions horaires en dessous.
 - Prochain événement de l’agenda du téléphone, y compris Google Agenda synchronisé, avec autorisation de lecture.
-- Choix de la ville au moment d’ajouter le widget ou dans l’application.
+- Widget TV séparé avec le programme en cours et suivant de TF1, France 2, France 3 et M6.
+- Choix de la ville au moment d’ajouter le widget météo ou dans l’application.
 - Actualisation manuelle et périodique toutes les 30 minutes.
 - Données météo fournies par Open-Meteo, sans clé API.
+- Programme TV fourni par le guide ouvert Agence Buzzle, sans clé API.
 
 ## Technique
 
@@ -16,6 +18,7 @@ Widget météo Android écrit en Kotlin.
 - WorkManager pour les actualisations en arrière-plan.
 - API Open-Meteo Geocoding et Forecast.
 - `CalendarContract` pour le prochain événement de l’agenda.
+- Flux JSON XMLTV France pour le programme TV.
 
 ## Vérification
 
