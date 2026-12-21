@@ -23,6 +23,7 @@ android {
         }
         create("tv") {
             dimension = "type"
+            applicationIdSuffix = ".tv"
         }
     }
 
