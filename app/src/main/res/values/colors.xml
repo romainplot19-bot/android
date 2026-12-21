@@ -5,5 +5,4 @@
     <color name="widget_background">#FFFFFFFF</color>
     <color name="widget_text">#FF202124</color>
     <color name="widget_secondary_text">#FF5F6368</color>
-    <color name="widget_divider">#FFE8EAED</color>
 </resources>

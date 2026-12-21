@@ -25,12 +25,19 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Run tests, lint and assemble debug APK
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+      - name: Run tests, lint and assemble APKs
+        run: ./gradlew testFullDebugUnitTest testTvDebugUnitTest lintFullDebug lintTvDebug assembleFullDebug assembleTvDebug
 
-      - name: Upload debug APK
+      - name: Upload full debug APK
         uses: actions/upload-artifact@v4
         with:
           name: android-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/full/debug/app-full-debug.apk
+          if-no-files-found: error
+
+      - name: Upload TV debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-tv-debug-apk
+          path: app/build/outputs/apk/tv/debug/app-tv-debug.apk
           if-no-files-found: error

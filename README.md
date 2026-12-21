@@ -7,6 +7,7 @@ Widgets Android écrits en Kotlin.
 - Widget météo de style Google avec agenda à gauche, météo à droite et prévisions horaires en dessous.
 - Prochain événement de l’agenda du téléphone, y compris Google Agenda synchronisé, avec autorisation de lecture.
 - Widget TV séparé et scrollable avec les 26 chaînes TNT nationales, en indiquant le programme en cours et suivant.
+- Variantes APK `full` avec tous les widgets et `tv` avec uniquement le widget TV.
 - Choix de la ville au moment d’ajouter le widget météo ou dans l’application.
 - Actualisation manuelle et périodique toutes les 30 minutes.
 - Données météo fournies par Open-Meteo, sans clé API.
@@ -19,10 +20,12 @@ Widgets Android écrits en Kotlin.
 - API Open-Meteo Geocoding et Forecast.
 - `CalendarContract` pour le prochain événement de l’agenda.
 - Flux JSON XMLTV France pour le programme TV.
+- Variants Gradle `full` et `tv`.
 
 ## Vérification
 
 ```bash
-./gradlew testDebugUnitTest
-./gradlew assembleDebug
+./gradlew testFullDebugUnitTest testTvDebugUnitTest
+./gradlew lintFullDebug lintTvDebug
+./gradlew assembleFullDebug assembleTvDebug
 ```

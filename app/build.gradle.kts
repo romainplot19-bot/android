@@ -16,6 +16,16 @@ android {
         versionName = "1.0"
     }
 
+    flavorDimensions += "type"
+    productFlavors {
+        create("full") {
+            dimension = "type"
+        }
+        create("tv") {
+            dimension = "type"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
