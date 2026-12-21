@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Météo Widget</string>
+    <string name="widget_label">Météo</string>
+    <string name="widget_description">Température et conditions actuelles</string>
+    <string name="default_city">Paris</string>
+    <string name="city_hint">Ville</string>
+    <string name="save">Enregistrer</string>
+    <string name="city_required">Saisissez une ville</string>
+    <string name="settings_saved">Ville enregistrée</string>
+    <string name="refresh">Actualiser</string>
+    <string name="loading">Actualisation…</string>
+    <string name="error">Actualisation impossible</string>
+    <string name="temperature_placeholder">--°</string>
+    <string name="temperature_format">%1$.0f°</string>
+    <string name="wind_format">Vent : %1$.0f km/h</string>
+</resources>
