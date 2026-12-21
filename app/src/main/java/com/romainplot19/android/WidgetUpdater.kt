@@ -8,14 +8,32 @@ import android.content.Intent
 import android.widget.RemoteViews
 
 object WidgetUpdater {
+    private val hourTimeIds = intArrayOf(
+        R.id.hour_1_time,
+        R.id.hour_2_time,
+        R.id.hour_3_time,
+        R.id.hour_4_time
+    )
+    private val hourIconIds = intArrayOf(
+        R.id.hour_1_icon,
+        R.id.hour_2_icon,
+        R.id.hour_3_icon,
+        R.id.hour_4_icon
+    )
+    private val hourTemperatureIds = intArrayOf(
+        R.id.hour_1_temperature,
+        R.id.hour_2_temperature,
+        R.id.hour_3_temperature,
+        R.id.hour_4_temperature
+    )
+
     fun showLoading(context: Context, appWidgetIds: IntArray) {
         update(
             context = context,
             appWidgetIds = appWidgetIds,
             city = WeatherPreferences.getCity(context),
-            temperature = context.getString(R.string.temperature_placeholder),
             condition = context.getString(R.string.loading),
-            wind = ""
+            weather = null
         )
     }
 
@@ -24,9 +42,8 @@ object WidgetUpdater {
             context = context,
             appWidgetIds = allWidgetIds(context),
             city = WeatherPreferences.getCity(context),
-            temperature = context.getString(R.string.temperature_placeholder),
             condition = context.getString(R.string.error),
-            wind = ""
+            weather = null
         )
     }
 
@@ -35,12 +52,8 @@ object WidgetUpdater {
             context = context,
             appWidgetIds = allWidgetIds(context),
             city = weather.city,
-            temperature = context.getString(
-                R.string.temperature_format,
-                weather.temperatureCelsius
-            ),
             condition = WeatherCode.label(weather.weatherCode),
-            wind = context.getString(R.string.wind_format, weather.windSpeedKmh)
+            weather = weather
         )
     }
 
@@ -53,17 +66,58 @@ object WidgetUpdater {
         context: Context,
         appWidgetIds: IntArray,
         city: String,
-        temperature: String,
         condition: String,
-        wind: String
+        weather: Weather?
     ) {
         val appWidgetManager = AppWidgetManager.getInstance(context)
         appWidgetIds.forEach { appWidgetId ->
             val views = RemoteViews(context.packageName, R.layout.weather_widget)
             views.setTextViewText(R.id.city_text, city)
-            views.setTextViewText(R.id.temperature_text, temperature)
+            views.setTextViewText(
+                R.id.temperature_text,
+                weather?.let {
+                    context.getString(R.string.temperature_format, it.temperatureCelsius)
+                } ?: context.getString(R.string.temperature_placeholder)
+            )
+            views.setTextViewText(
+                R.id.condition_icon_text,
+                weather?.let { WeatherCode.emoji(it.weatherCode) }
+                    ?: context.getString(R.string.weather_icon_placeholder)
+            )
             views.setTextViewText(R.id.condition_text, condition)
-            views.setTextViewText(R.id.wind_text, wind)
+            views.setTextViewText(
+                R.id.high_low_text,
+                weather?.let {
+                    context.getString(
+                        R.string.high_low_format,
+                        it.highCelsius,
+                        it.lowCelsius
+                    )
+                } ?: ""
+            )
+            views.setTextViewText(
+                R.id.wind_text,
+                weather?.let {
+                    context.getString(R.string.wind_format, it.windSpeedKmh)
+                } ?: ""
+            )
+            hourTimeIds.indices.forEach { index ->
+                val hour = weather?.hourly?.getOrNull(index)
+                views.setTextViewText(
+                    hourTimeIds[index],
+                    hour?.timeLabel ?: context.getString(R.string.hour_placeholder)
+                )
+                views.setTextViewText(
+                    hourIconIds[index],
+                    hour?.let { WeatherCode.emoji(it.weatherCode) } ?: ""
+                )
+                views.setTextViewText(
+                    hourTemperatureIds[index],
+                    hour?.let {
+                        context.getString(R.string.temperature_format, it.temperatureCelsius)
+                    } ?: context.getString(R.string.temperature_placeholder)
+                )
+            }
             views.setOnClickPendingIntent(
                 R.id.refresh_button,
                 refreshPendingIntent(context, appWidgetId)

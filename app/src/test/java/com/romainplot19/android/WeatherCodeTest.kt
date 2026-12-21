@@ -16,4 +16,11 @@ class WeatherCodeTest {
     fun handlesUnknownCode() {
         assertEquals("Conditions inconnues", WeatherCode.label(-1))
     }
+
+    @Test
+    fun mapsWeatherIcons() {
+        assertEquals("☀️", WeatherCode.emoji(0))
+        assertEquals("🌧️", WeatherCode.emoji(63))
+        assertEquals("🌡️", WeatherCode.emoji(-1))
+    }
 }

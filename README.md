@@ -4,7 +4,7 @@ Widget météo Android écrit en Kotlin.
 
 ## Fonctionnalités
 
-- Widget redimensionnable avec ville, température, conditions et vent.
+- Widget redimensionnable de style Google avec ville, grande température, icône, conditions, vent et prévisions horaires.
 - Choix de la ville au moment d’ajouter le widget ou dans l’application.
 - Actualisation manuelle et périodique toutes les 30 minutes.
 - Données météo fournies par Open-Meteo, sans clé API.

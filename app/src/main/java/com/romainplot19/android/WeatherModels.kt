@@ -6,9 +6,18 @@ data class GeoLocation(
     val longitude: Double
 )
 
+data class HourlyWeather(
+    val timeLabel: String,
+    val temperatureCelsius: Double,
+    val weatherCode: Int
+)
+
 data class Weather(
     val city: String,
     val temperatureCelsius: Double,
     val weatherCode: Int,
-    val windSpeedKmh: Double
+    val windSpeedKmh: Double,
+    val highCelsius: Double,
+    val lowCelsius: Double,
+    val hourly: List<HourlyWeather>
 )

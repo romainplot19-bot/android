@@ -22,12 +22,36 @@ object WeatherJsonParser {
     }
 
     fun parseWeather(json: String, location: GeoLocation): Weather {
-        val current = JSONObject(json).getJSONObject("current")
+        val root = JSONObject(json)
+        val current = root.getJSONObject("current")
+        val daily = root.getJSONObject("daily")
+        val hourly = root.getJSONObject("hourly")
+        val times = hourly.getJSONArray("time")
+        val temperatures = hourly.getJSONArray("temperature_2m")
+        val weatherCodes = hourly.getJSONArray("weather_code")
+        val currentTime = current.getString("time")
+        val hourlyWeather = mutableListOf<HourlyWeather>()
+        for (index in 0 until times.length()) {
+            if (hourlyWeather.size == 4) {
+                break
+            }
+            val time = times.getString(index)
+            if (time >= currentTime) {
+                hourlyWeather += HourlyWeather(
+                    timeLabel = time.substring(11, 13) + "h",
+                    temperatureCelsius = temperatures.getDouble(index),
+                    weatherCode = weatherCodes.getInt(index)
+                )
+            }
+        }
         return Weather(
             city = location.displayName,
             temperatureCelsius = current.getDouble("temperature_2m"),
             weatherCode = current.getInt("weather_code"),
-            windSpeedKmh = current.getDouble("wind_speed_10m")
+            windSpeedKmh = current.getDouble("wind_speed_10m"),
+            highCelsius = daily.getJSONArray("temperature_2m_max").getDouble(0),
+            lowCelsius = daily.getJSONArray("temperature_2m_min").getDouble(0),
+            hourly = hourlyWeather
         )
     }
 }

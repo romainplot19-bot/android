@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Météo Widget</string>
     <string name="widget_label">Météo</string>
-    <string name="widget_description">Température et conditions actuelles</string>
+    <string name="widget_description">Température, conditions et prévisions horaires</string>
     <string name="default_city">Paris</string>
     <string name="city_hint">Ville</string>
     <string name="save">Enregistrer</string>
@@ -13,5 +13,8 @@
     <string name="error">Actualisation impossible</string>
     <string name="temperature_placeholder">--°</string>
     <string name="temperature_format">%1$.0f°</string>
+    <string name="high_low_format">Max : %1$.0f° · Min : %2$.0f°</string>
     <string name="wind_format">Vent : %1$.0f km/h</string>
+    <string name="weather_icon_placeholder">🌡️</string>
+    <string name="hour_placeholder">--</string>
 </resources>

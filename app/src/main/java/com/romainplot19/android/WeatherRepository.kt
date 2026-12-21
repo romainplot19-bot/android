@@ -13,6 +13,9 @@ class WeatherRepository {
                 "?latitude=${location.latitude}" +
                 "&longitude=${location.longitude}" +
                 "&current=temperature_2m,weather_code,wind_speed_10m" +
+                "&hourly=temperature_2m,weather_code" +
+                "&daily=temperature_2m_max,temperature_2m_min" +
+                "&forecast_days=1" +
                 "&timezone=auto"
         )
         return WeatherJsonParser.parseWeather(json, location)

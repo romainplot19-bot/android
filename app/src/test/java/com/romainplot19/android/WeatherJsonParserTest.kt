@@ -37,9 +37,25 @@ class WeatherJsonParserTest {
         val json = """
             {
               "current": {
+                "time": "2026-01-15T10:30",
                 "temperature_2m": 18.4,
                 "weather_code": 2,
                 "wind_speed_10m": 11.2
+              },
+              "daily": {
+                "temperature_2m_max": [20.1],
+                "temperature_2m_min": [11.2]
+              },
+              "hourly": {
+                "time": [
+                  "2026-01-15T10:00",
+                  "2026-01-15T11:00",
+                  "2026-01-15T12:00",
+                  "2026-01-15T13:00",
+                  "2026-01-15T14:00"
+                ],
+                "temperature_2m": [18.0, 18.4, 19.0, 19.5, 20.0],
+                "weather_code": [2, 2, 3, 61, 0]
               }
             }
         """.trimIndent()
@@ -51,5 +67,11 @@ class WeatherJsonParserTest {
         assertEquals(18.4, weather.temperatureCelsius, 0.0001)
         assertEquals(2, weather.weatherCode)
         assertEquals(11.2, weather.windSpeedKmh, 0.0001)
+        assertEquals(20.1, weather.highCelsius, 0.0001)
+        assertEquals(11.2, weather.lowCelsius, 0.0001)
+        assertEquals(4, weather.hourly.size)
+        assertEquals("11h", weather.hourly[0].timeLabel)
+        assertEquals(18.4, weather.hourly[0].temperatureCelsius, 0.0001)
+        assertEquals(2, weather.hourly[0].weatherCode)
     }
 }
