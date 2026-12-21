@@ -10,8 +10,9 @@ class TvUpdateWorker(
 ) : Worker(appContext, params) {
     override fun doWork(): Result {
         return try {
-            val schedule = TvRepository().fetchSchedule()
-            TvWidgetUpdater.showSchedule(applicationContext, schedule)
+            val json = TvRepository().fetchJson()
+            TvScheduleCache.save(applicationContext, json)
+            TvWidgetUpdater.showSchedule(applicationContext)
             Result.success()
         } catch (exception: Exception) {
             TvWidgetUpdater.showError(applicationContext)

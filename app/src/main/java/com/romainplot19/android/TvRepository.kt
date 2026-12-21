@@ -5,13 +5,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 class TvRepository {
-    fun fetchSchedule(): List<TvChannelSchedule> {
-        val json = get("https://agence-buzzle.github.io/epg/fr/now.json")
-        return TvJsonParser.parseSchedule(
-            json = json,
-            channels = TvChannels.defaults,
-            now = System.currentTimeMillis()
-        )
+    fun fetchJson(): String {
+        return get("https://agence-buzzle.github.io/epg/fr/now.json")
     }
 
     private fun get(url: String): String {
