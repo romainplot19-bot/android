@@ -18,12 +18,8 @@ android {
 
     flavorDimensions += "type"
     productFlavors {
-        create("full") {
+        create("weather") {
             dimension = "type"
-        }
-        create("tv") {
-            dimension = "type"
-            applicationIdSuffix = ".tv"
         }
     }
 

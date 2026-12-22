@@ -8,22 +8,6 @@
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Android">
-        <receiver
-            android:name=".TvAppWidgetProvider"
-            android:exported="false"
-            android:label="@string/tv_widget_title">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/tv_widget_info" />
-        </receiver>
-
-        <service
-            android:name=".TvRemoteViewsService"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
-    </application>
+        android:theme="@style/Theme.Android" />
 
 </manifest>
