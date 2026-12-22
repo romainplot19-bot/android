@@ -1,0 +1,36 @@
+name: Android CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run tests, lint and assemble APK
+        run: ./gradlew testWeatherDebugUnitTest lintWeatherDebug assembleWeatherDebug
+
+      - name: Upload weather debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-weather-debug-apk
+          path: app/build/outputs/apk/weather/debug/app-weather-debug.apk
+          if-no-files-found: error
