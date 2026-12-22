@@ -14,29 +14,37 @@ class CalendarEventRepository {
             return null
         }
         val now = System.currentTimeMillis()
+        val start = now - TimeUnit.DAYS.toMillis(30)
         val end = now + TimeUnit.DAYS.toMillis(30)
         return try {
             CalendarContract.Instances.query(
                 context.contentResolver,
                 arrayOf(
                     CalendarContract.Events.TITLE,
-                    CalendarContract.Instances.BEGIN
+                    CalendarContract.Instances.BEGIN,
+                    CalendarContract.Instances.END
                 ),
-                now,
+                start,
                 end,
                 "${CalendarContract.Instances.BEGIN} ASC"
             )?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val title = cursor.getString(
-                        cursor.getColumnIndexOrThrow(CalendarContract.Events.TITLE)
-                    ) ?: ""
-                    val startTime = cursor.getLong(
-                        cursor.getColumnIndexOrThrow(CalendarContract.Instances.BEGIN)
+                var nextEvent: CalendarEvent? = null
+                while (cursor.moveToNext()) {
+                    val endTime = cursor.getLong(
+                        cursor.getColumnIndexOrThrow(CalendarContract.Instances.END)
                     )
-                    CalendarEvent(title, startTime)
-                } else {
-                    null
+                    if (endTime >= now) {
+                        val title = cursor.getString(
+                            cursor.getColumnIndexOrThrow(CalendarContract.Events.TITLE)
+                        ) ?: ""
+                        val startTime = cursor.getLong(
+                            cursor.getColumnIndexOrThrow(CalendarContract.Instances.BEGIN)
+                        )
+                        nextEvent = CalendarEvent(title, startTime)
+                        break
+                    }
                 }
+                nextEvent
             }
         } catch (exception: SecurityException) {
             null
