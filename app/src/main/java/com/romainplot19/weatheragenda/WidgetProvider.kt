@@ -75,13 +75,13 @@ class WidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_event, event)
 
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            val openApp = PendingIntent.getActivity(
+            val settingsClick = PendingIntent.getActivity(
                 context,
                 0,
                 Intent(context, MainActivity::class.java),
                 flags
             )
-            views.setOnClickPendingIntent(R.id.widget_root, openApp)
+            views.setOnClickPendingIntent(R.id.widget_settings, settingsClick)
 
             val weatherClick = PendingIntent.getActivity(
                 context,
@@ -105,21 +105,21 @@ class WidgetProvider : AppWidgetProvider() {
 
         private fun calendarIntent(context: Context): Intent {
             val packageManager = context.packageManager
-            val googleCalendar = Intent(
-                Intent.ACTION_VIEW,
-                CalendarContract.Events.CONTENT_URI
-            ).setPackage("com.google.android.calendar")
-            if (googleCalendar.resolveActivity(packageManager) != null) {
+            val googleCalendar = packageManager.getLaunchIntentForPackage("com.google.android.calendar")
+            if (googleCalendar != null) {
                 return googleCalendar
             }
-            val genericCalendar = Intent(
-                Intent.ACTION_VIEW,
-                CalendarContract.Events.CONTENT_URI
-            )
-            if (genericCalendar.resolveActivity(packageManager) != null) {
-                return genericCalendar
+            val genericCalendarApp = packageManager.getLaunchIntentForPackage("com.android.calendar")
+            if (genericCalendarApp != null) {
+                return genericCalendarApp
             }
-            return Intent(context, MainActivity::class.java)
+            val timeUri = CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()
+            val calendarIntent = Intent(Intent.ACTION_VIEW, timeUri)
+            return if (calendarIntent.resolveActivity(packageManager) != null) {
+                calendarIntent
+            } else {
+                Intent(context, MainActivity::class.java)
+            }
         }
 
         private fun weatherIntent(context: Context, store: SettingsStore): Intent {
