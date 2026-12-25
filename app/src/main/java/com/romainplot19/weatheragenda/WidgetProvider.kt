@@ -6,7 +6,11 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.provider.CalendarContract
 import android.widget.RemoteViews
+import java.net.URLEncoder
+import java.util.Locale
 import kotlin.math.round
 
 class WidgetProvider : AppWidgetProvider() {
@@ -24,6 +28,13 @@ class WidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        private val weatherPackages = listOf(
+            "com.google.android.apps.weather",
+            "com.sec.android.app.weather",
+            "com.msn.weather",
+            "com.accuweather.android"
+        )
+
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(
@@ -63,15 +74,100 @@ class WidgetProvider : AppWidgetProvider() {
             }
             views.setTextViewText(R.id.widget_event, event)
 
-            val intent = Intent(context, MainActivity::class.java)
-            val pendingIntent = PendingIntent.getActivity(
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            val openApp = PendingIntent.getActivity(
                 context,
                 0,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                Intent(context, MainActivity::class.java),
+                flags
             )
-            views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+            views.setOnClickPendingIntent(R.id.widget_root, openApp)
+
+            val weatherClick = PendingIntent.getActivity(
+                context,
+                1,
+                weatherIntent(context, store),
+                flags
+            )
+            views.setOnClickPendingIntent(R.id.widget_city, weatherClick)
+            views.setOnClickPendingIntent(R.id.widget_weather, weatherClick)
+
+            val calendarClick = PendingIntent.getActivity(
+                context,
+                2,
+                calendarIntent(context),
+                flags
+            )
+            views.setOnClickPendingIntent(R.id.widget_event_label, calendarClick)
+            views.setOnClickPendingIntent(R.id.widget_event, calendarClick)
             return views
+        }
+
+        private fun calendarIntent(context: Context): Intent {
+            val packageManager = context.packageManager
+            val googleCalendar = Intent(
+                Intent.ACTION_VIEW,
+                CalendarContract.Events.CONTENT_URI
+            ).setPackage("com.google.android.calendar")
+            if (googleCalendar.resolveActivity(packageManager) != null) {
+                return googleCalendar
+            }
+            val genericCalendar = Intent(
+                Intent.ACTION_VIEW,
+                CalendarContract.Events.CONTENT_URI
+            )
+            if (genericCalendar.resolveActivity(packageManager) != null) {
+                return genericCalendar
+            }
+            return Intent(context, MainActivity::class.java)
+        }
+
+        private fun weatherIntent(context: Context, store: SettingsStore): Intent {
+            val packageManager = context.packageManager
+            val weatherPackage = findWeatherPackage(context)
+            if (weatherPackage != null) {
+                val launchIntent = packageManager.getLaunchIntentForPackage(weatherPackage)
+                if (launchIntent != null) {
+                    return launchIntent
+                }
+            }
+            val location = if (store.hasLocation) {
+                "${store.latitude},${store.longitude}"
+            } else {
+                store.cityName.orEmpty()
+            }
+            val query = URLEncoder.encode("météo $location", Charsets.UTF_8.name())
+            val browserIntent = Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("https://www.google.com/search?q=$query")
+            )
+            return if (browserIntent.resolveActivity(packageManager) != null) {
+                browserIntent
+            } else {
+                Intent(context, MainActivity::class.java)
+            }
+        }
+
+        private fun findWeatherPackage(context: Context): String? {
+            val packageManager = context.packageManager
+            for (packageName in weatherPackages) {
+                if (packageManager.getLaunchIntentForPackage(packageName) != null) {
+                    return packageName
+                }
+            }
+            val weatherApp = packageManager.getInstalledApplications(0).firstOrNull { app ->
+                if (app.packageName == context.packageName) {
+                    return@firstOrNull false
+                }
+                val label = packageManager.getApplicationLabel(app).toString().lowercase(Locale.ROOT)
+                label.contains("weather") || label.contains("météo") || label.contains("meteo")
+            }
+            val packageName = weatherApp?.packageName ?: return null
+            return if (packageManager.getLaunchIntentForPackage(packageName) != null) {
+                packageName
+            } else {
+                null
+            }
         }
     }
 }

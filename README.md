@@ -8,6 +8,8 @@ Application Android native en Kotlin qui remplace le widget Google par un widget
 - Ville recherchée manuellement ou position GPS automatique.
 - Prochain événement parmi les calendriers Google synchronisés sur le téléphone.
 - Fond sombre, texte clair et widget redimensionnable.
+- Clic sur l’événement pour ouvrir Google Agenda.
+- Clic sur la ville ou « Ma position » pour ouvrir une application météo installée, avec repli vers une recherche météo dans le navigateur.
 - Mise à jour automatique toutes les 30 minutes lorsque le réseau est disponible.
 - Mise à jour immédiate à l’ouverture de l’application ou à l’ajout du widget.
 
