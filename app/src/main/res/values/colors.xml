@@ -5,4 +5,8 @@
     <color name="primary_text">#FFFFFFFF</color>
     <color name="secondary_text">#FFB8BEC9</color>
     <color name="accent">#FF8AB4F8</color>
+    <color name="widget_gradient_start">#FF4C1D95</color>
+    <color name="widget_gradient_center">#FF1E3A8A</color>
+    <color name="widget_gradient_end">#FF0F172A</color>
+    <color name="widget_border">#33FFFFFF</color>
 </resources>
