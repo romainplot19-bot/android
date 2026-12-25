@@ -21,9 +21,9 @@ class SettingsStore(context: Context) {
         get() = preferences.getBoolean(KEY_HAS_LOCATION, false)
         set(value) = preferences.edit().putBoolean(KEY_HAS_LOCATION, value).apply()
 
-    var accountName: String?
-        get() = preferences.getString(KEY_ACCOUNT_NAME, null)
-        set(value) = preferences.edit().putString(KEY_ACCOUNT_NAME, value).apply()
+    var calendarEnabled: Boolean
+        get() = preferences.getBoolean(KEY_CALENDAR_ENABLED, false)
+        set(value) = preferences.edit().putBoolean(KEY_CALENDAR_ENABLED, value).apply()
 
     val weatherTemperature: Float?
         get() = if (preferences.contains(KEY_WEATHER_TEMPERATURE)) {
@@ -102,7 +102,7 @@ class SettingsStore(context: Context) {
         const val KEY_LATITUDE = "latitude"
         const val KEY_LONGITUDE = "longitude"
         const val KEY_HAS_LOCATION = "has_location"
-        const val KEY_ACCOUNT_NAME = "account_name"
+        const val KEY_CALENDAR_ENABLED = "calendar_enabled"
         const val KEY_WEATHER_TEMPERATURE = "weather_temperature"
         const val KEY_WEATHER_LABEL = "weather_label"
         const val KEY_WEATHER_SYMBOL = "weather_symbol"
