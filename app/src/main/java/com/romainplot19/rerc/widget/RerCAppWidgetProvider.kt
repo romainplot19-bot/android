@@ -6,8 +6,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
-import androidx.work.Constraints
-import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -47,12 +45,7 @@ class RerCAppWidgetProvider : AppWidgetProvider() {
         private const val PERIODIC_WORK_NAME = "rer_c_periodic"
 
         fun enqueueUpdate(context: Context) {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
-            val immediateWork = OneTimeWorkRequestBuilder<RerCUpdateWorker>()
-                .setConstraints(constraints)
-                .build()
+            val immediateWork = OneTimeWorkRequestBuilder<RerCUpdateWorker>().build()
             WorkManager.getInstance(context).enqueueUniqueWork(
                 IMMEDIATE_WORK_NAME,
                 ExistingWorkPolicy.REPLACE,
@@ -62,9 +55,7 @@ class RerCAppWidgetProvider : AppWidgetProvider() {
             val periodicWork = PeriodicWorkRequestBuilder<RerCUpdateWorker>(
                 15,
                 TimeUnit.MINUTES
-            )
-                .setConstraints(constraints)
-                .build()
+            ).build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 PERIODIC_WORK_NAME,
                 ExistingPeriodicWorkPolicy.UPDATE,

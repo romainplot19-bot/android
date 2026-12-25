@@ -28,26 +28,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/main_api_key"
+            android:text="@string/main_data_source"
             android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/api_key_input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/api_key_hint"
-            android:importantForAutofill="no"
-            android:inputType="textPassword"
-            android:maxLines="1"
-            android:saveEnabled="false" />
-
-        <Button
-            android:id="@+id/save_api_key_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/save_api_key" />
 
         <Button
             android:id="@+id/refresh_widget_button"

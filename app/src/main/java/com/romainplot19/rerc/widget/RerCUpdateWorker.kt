@@ -9,17 +9,8 @@ class RerCUpdateWorker(
     params: WorkerParameters
 ) : Worker(appContext, params) {
     override fun doWork(): Result {
-        val apiKey = ApiKeyStore.get(applicationContext)
-        if (apiKey.isBlank()) {
-            WidgetUpdater.showMessage(
-                applicationContext,
-                applicationContext.getString(R.string.error_api_key)
-            )
-            return Result.success()
-        }
-
         return try {
-            val departure = RerCRepository(apiKey).fetchNextDeparture()
+            val departure = RerCScheduleRepository(applicationContext).fetchNextDeparture()
             if (departure == null) {
                 WidgetUpdater.showMessage(
                     applicationContext,
@@ -32,9 +23,9 @@ class RerCUpdateWorker(
         } catch (exception: Exception) {
             WidgetUpdater.showMessage(
                 applicationContext,
-                applicationContext.getString(R.string.error_network)
+                applicationContext.getString(R.string.error_data)
             )
-            Result.retry()
+            Result.success()
         }
     }
 }

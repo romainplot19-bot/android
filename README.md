@@ -1,26 +1,25 @@
 # Widget RER C — Saint-Chéron
 
-Nouvelle application Android autonome qui affiche le prochain départ du RER C à la gare de **Saint-Chéron**, uniquement dans le sens **Paris / Invalides**. Les trains vers **Dourdan-la-Forêt** sont exclus.
+Application Android autonome qui affiche le prochain départ du RER C à la gare de **Saint-Chéron**, uniquement dans le sens **Paris / Invalides**. Les trains vers **Dourdan-la-Forêt** sont exclus.
 
-Le widget utilise l’API officielle **Île-de-France Mobilités — Prochains passages (requête unitaire)** et s’actualise toutes les 15 minutes ainsi qu’au clic sur **Actualiser**.
+Le widget utilise les **horaires publics GTFS d’Île-de-France Mobilités**. Ce sont des horaires théoriques : aucune clé API n’est nécessaire, mais les retards et perturbations en temps réel ne sont pas pris en compte.
 
-## Configuration de la clé API
+## Données publiques
 
-1. Créez un compte sur le [portail API Île-de-France Mobilités](https://portal.api.iledefrance-mobilites.fr/fr/) et souscrivez à l’API « Prochains passages — requête unitaire ».
-2. Installez le APK et ouvrez l’application **Widget RER C**.
-3. Saisissez votre clé API dans le champ prévu, puis touchez **Enregistrer la clé**.
+- Source : [GTFS Datahub Île-de-France Mobilités](https://data.iledefrance-mobilites.fr/explore/dataset/offre-horaires-tc-gtfs-idfm/information/)
+- Fichier GTFS : [IDFM-gtfs.zip](https://eu.ftp.opendatasoft.com/stif/GTFS/IDFM-gtfs.zip)
+- Gare : `IDFM:monomodalStopPlace:47952` (Saint-Chéron)
+- Ligne : `IDFM:C01727` (RER C)
 
-La clé est enregistrée uniquement dans les préférences privées de l’application sur cet appareil. Elle n’est ni commitée ni incluse dans le APK. Sans clé API, le widget affiche une erreur de configuration au lieu d’essayer d’accéder à l’API.
+Le fichier `app/src/main/assets/rer_c_departures.json` contient les prochains départs calculés pour les 30 prochains jours. Le widget sélectionne le départ futur le plus proche et fonctionne hors ligne.
 
-## Paramètres RER C
+## Mise à jour des horaires
 
-- Gare : `STIF:StopArea:SP:47952:` (Saint-Chéron)
-- Ligne : `STIF:Line::C01727:` (RER C)
-- Endpoint : `https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring`
+Pour régénérer les horaires à partir d’un nouveau GTFS public :
 
-Le parser conserve les passages de la ligne RER C dont la destination ou la direction ne contient pas « Dourdan », ignore les passages annulés ou passés, puis sélectionne le départ le plus proche.
-
-La disponibilité des données temps réel dépend du périmètre publié par Île-de-France Mobilités. Les données sont soumises à la licence ODbL.
+```bash
+python3 scripts/generate_schedule.py IDFM-gtfs.zip app/src/main/assets/rer_c_departures.json
+```
 
 ## Compilation et tests
 
@@ -33,4 +32,4 @@ Le APK de debug est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Installation du widget
 
-Installez le APK sur un téléphone Android, ouvrez l’application pour saisir votre clé API, puis ajoutez le widget **Prochain RER C — Saint-Chéron** depuis la liste des widgets de l’écran d’accueil.
+Installez le APK sur un téléphone Android, puis ajoutez le widget **Prochain RER C — Saint-Chéron** depuis la liste des widgets de l’écran d’accueil.
