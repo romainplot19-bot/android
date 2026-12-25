@@ -9,3 +9,8 @@ data class ScheduleSelection(
     val station: String,
     val departure: Departure?
 )
+
+data class WidgetSelections(
+    val rerC: ScheduleSelection,
+    val lineL: ScheduleSelection
+)

@@ -10,9 +10,13 @@ from datetime import datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-ROUTE_ID = "IDFM:C01727"
+RER_C_ROUTE_ID = "IDFM:C01727"
+LINE_L_ROUTE_ID = "IDFM:C01740"
+ROUTE_IDS = {RER_C_ROUTE_ID, LINE_L_ROUTE_ID}
 CHERON_STOP_ID = "IDFM:monomodalStopPlace:47952"
 MITTERRAND_STOP_ID = "IDFM:monomodalStopPlace:45301"
+SAINT_LAZARE_STOP_ID = "IDFM:monomodalStopPlace:58566"
+BECON_STOP_ID = "IDFM:monomodalStopPlace:47923"
 PARIS = ZoneInfo("Europe/Paris")
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
@@ -24,14 +28,15 @@ def read_csv(archive, name):
 
 def normalize(value):
     decomposed = unicodedata.normalize("NFD", value)
-    return "".join(char for char in decomposed if not unicodedata.combining(char)).lower()
+    normalized = "".join(char for char in decomposed if not unicodedata.combining(char)).lower()
+    return " ".join(normalized.replace("-", " ").split())
 
 
 def load_trips(archive):
     return {
         row["trip_id"]: row
         for row in read_csv(archive, "trips.txt")
-        if row["route_id"] == ROUTE_ID
+        if row["route_id"] in ROUTE_IDS
     }
 
 
@@ -87,17 +92,25 @@ def gtfs_datetime(service_date, value):
     return naive.replace(tzinfo=PARIS)
 
 
+def matches_direction(destination, direction):
+    normalized = normalize(destination)
+    if direction == "paris":
+        return "dourdan" not in normalized
+    if direction == "dourdan":
+        return "dourdan" in normalized
+    if direction == "all_except_saint_lazare":
+        return "saint lazare" not in normalized
+    if direction == "saint_lazare":
+        return "saint lazare" in normalized
+    return True
+
+
 def generate_departures(trips, rows, last_stop, stop_names, active_dates, now, end, direction):
     departures = set()
     for trip_id, departure_time in rows:
         trip = trips[trip_id]
         destination = stop_names.get(last_stop.get(trip_id, ""), "")
-        if not destination:
-            continue
-        is_dourdan = "dourdan" in normalize(destination)
-        if direction == "paris" and is_dourdan:
-            continue
-        if direction == "dourdan" and not is_dourdan:
+        if not destination or not matches_direction(destination, direction):
             continue
         for service_date in active_dates.get(trip["service_id"], set()):
             departure = gtfs_datetime(service_date, departure_time)
@@ -125,11 +138,11 @@ def generate(archive_path, output_path):
         rows_by_stop, last_stop = collect_stops(
             archive,
             set(trips),
-            {CHERON_STOP_ID, MITTERRAND_STOP_ID},
+            {CHERON_STOP_ID, MITTERRAND_STOP_ID, SAINT_LAZARE_STOP_ID, BECON_STOP_ID},
         )
         stop_names = load_stop_names(archive)
         active_dates = load_active_dates(archive)
-        morning = generate_departures(
+        rer_c_morning = generate_departures(
             trips,
             rows_by_stop[CHERON_STOP_ID],
             last_stop,
@@ -139,7 +152,7 @@ def generate(archive_path, output_path):
             end,
             "paris",
         )
-        afternoon = generate_departures(
+        rer_c_other = generate_departures(
             trips,
             rows_by_stop[MITTERRAND_STOP_ID],
             last_stop,
@@ -149,25 +162,60 @@ def generate(archive_path, output_path):
             end,
             "dourdan",
         )
+        line_l_morning = generate_departures(
+            trips,
+            rows_by_stop[SAINT_LAZARE_STOP_ID],
+            last_stop,
+            stop_names,
+            active_dates,
+            now,
+            end,
+            "all_except_saint_lazare",
+        )
+        line_l_other = generate_departures(
+            trips,
+            rows_by_stop[BECON_STOP_ID],
+            last_stop,
+            stop_names,
+            active_dates,
+            now,
+            end,
+            "saint_lazare",
+        )
 
     payload = {
         "source": "Données publiques GTFS Île-de-France Mobilités",
         "generatedAt": now.isoformat(),
-        "saintCheron": schedule_payload("Saint-Chéron", "Paris / Invalides", morning),
-        "francoisMitterrand": schedule_payload(
-            "Bibliothèque François Mitterrand",
-            "Dourdan",
-            afternoon,
-        ),
+        "rerC": {
+            "morning": schedule_payload("Saint-Chéron", "Paris / Invalides", rer_c_morning),
+            "other": schedule_payload(
+                "Bibliothèque François Mitterrand",
+                "Dourdan",
+                rer_c_other,
+            ),
+        },
+        "lineL": {
+            "morning": schedule_payload(
+                "Gare Saint-Lazare",
+                "Toutes directions",
+                line_l_morning,
+            ),
+            "other": schedule_payload(
+                "Gare de Bécon-les-Bruyères",
+                "Gare Saint-Lazare",
+                line_l_other,
+            ),
+        },
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
     print(
-        f"{len(morning)} départs Saint-Chéron et {len(afternoon)} départs "
-        f"François Mitterrand générés dans {output_path}"
+        f"RER C : {len(rer_c_morning)} le matin, {len(rer_c_other)} les autres heures. "
+        f"Ligne L : {len(line_l_morning)} le matin, {len(line_l_other)} les autres heures. "
+        f"Fichier : {output_path}"
     )
 
 

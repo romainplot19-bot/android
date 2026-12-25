@@ -6,7 +6,7 @@
     android:background="@drawable/widget_background">
 
     <TextView
-        android:id="@+id/widget_title"
+        android:id="@+id/rer_c_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentStart="true"
@@ -14,7 +14,7 @@
         android:layout_toStartOf="@id/refresh_icon"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="@string/widget_title"
+        android:text="@string/rer_c_title"
         android:textColor="@color/widget_text_primary"
         android:textSize="14sp"
         android:textStyle="bold" />
@@ -32,25 +32,60 @@
         android:src="@drawable/ic_refresh" />
 
     <TextView
-        android:id="@+id/departure_time"
+        android:id="@+id/rer_c_time"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/widget_title"
+        android:layout_below="@id/rer_c_title"
         android:layout_marginTop="4dp"
         android:text="@string/time_placeholder"
         android:textColor="@color/widget_accent_text"
-        android:textSize="32sp"
+        android:textSize="26sp"
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/destination"
+        android:id="@+id/rer_c_destination"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/departure_time"
+        android:layout_below="@id/rer_c_time"
         android:layout_marginTop="2dp"
         android:maxLines="2"
         android:text="@string/loading"
         android:textColor="@color/widget_text_secondary"
-        android:textSize="14sp" />
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/line_l_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/rer_c_destination"
+        android:layout_marginTop="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/line_l_title"
+        android:textColor="@color/widget_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/line_l_time"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/line_l_title"
+        android:layout_marginTop="4dp"
+        android:text="@string/time_placeholder"
+        android:textColor="@color/widget_accent_text"
+        android:textSize="26sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/line_l_destination"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/line_l_time"
+        android:layout_marginTop="2dp"
+        android:maxLines="2"
+        android:text="@string/loading"
+        android:textColor="@color/widget_text_secondary"
+        android:textSize="13sp" />
 
 </RelativeLayout>

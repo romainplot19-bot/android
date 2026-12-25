@@ -7,97 +7,145 @@ import java.time.Instant
 
 class RerCScheduleParserTest {
     @Test
-    fun usesSaintCheronBetweenFiveAndTen() {
+    fun usesMorningSchedulesBetweenFiveAndTen() {
         val now = timestamp("2026-01-15T08:00:00Z")
         val json = json(
-            morning = listOf(
+            rerCMorning = listOf(
                 timestamp("2026-01-15T08:05:00Z") to "Dourdan",
                 timestamp("2026-01-15T08:10:00Z") to "Invalides"
             ),
-            afternoon = listOf(
+            rerCOther = listOf(
                 timestamp("2026-01-15T08:05:00Z") to "Dourdan"
+            ),
+            lineLMorning = listOf(
+                timestamp("2026-01-15T08:05:00Z") to "Gare Saint-Lazare",
+                timestamp("2026-01-15T08:10:00Z") to "Nanterre Université"
+            ),
+            lineLOther = listOf(
+                timestamp("2026-01-15T08:05:00Z") to "Gare Saint-Lazare"
             )
         )
 
-        val selection = RerCScheduleParser.parse(json, now)
+        val selections = RerCScheduleParser.parse(json, now)
 
-        assertEquals("Saint-Chéron", selection.station)
-        assertEquals(timestamp("2026-01-15T08:10:00Z"), selection.departure?.timeEpochMillis)
-        assertEquals("Invalides", selection.departure?.destination)
+        assertEquals("Saint-Chéron", selections.rerC.station)
+        assertEquals(timestamp("2026-01-15T08:10:00Z"), selections.rerC.departure?.timeEpochMillis)
+        assertEquals("Invalides", selections.rerC.departure?.destination)
+        assertEquals("Gare Saint-Lazare", selections.lineL.station)
+        assertEquals(timestamp("2026-01-15T08:10:00Z"), selections.lineL.departure?.timeEpochMillis)
+        assertEquals("Nanterre Université", selections.lineL.departure?.destination)
     }
 
     @Test
-    fun usesFrancoisMitterrandAfterTen() {
+    fun usesOtherSchedulesAfterTen() {
         val now = timestamp("2026-01-15T09:00:00Z")
         val json = json(
-            morning = listOf(
+            rerCMorning = listOf(
                 timestamp("2026-01-15T09:05:00Z") to "Invalides"
             ),
-            afternoon = listOf(
+            rerCOther = listOf(
                 timestamp("2026-01-15T09:05:00Z") to "Invalides",
                 timestamp("2026-01-15T09:10:00Z") to "Dourdan"
+            ),
+            lineLMorning = listOf(
+                timestamp("2026-01-15T09:05:00Z") to "Nanterre Université"
+            ),
+            lineLOther = listOf(
+                timestamp("2026-01-15T09:05:00Z") to "Nanterre Université",
+                timestamp("2026-01-15T09:10:00Z") to "Gare Saint-Lazare"
             )
         )
 
-        val selection = RerCScheduleParser.parse(json, now)
+        val selections = RerCScheduleParser.parse(json, now)
 
-        assertEquals("Bibliothèque François Mitterrand", selection.station)
-        assertEquals(timestamp("2026-01-15T09:10:00Z"), selection.departure?.timeEpochMillis)
-        assertEquals("Dourdan", selection.departure?.destination)
+        assertEquals("Bibliothèque François Mitterrand", selections.rerC.station)
+        assertEquals(timestamp("2026-01-15T09:10:00Z"), selections.rerC.departure?.timeEpochMillis)
+        assertEquals("Dourdan", selections.rerC.departure?.destination)
+        assertEquals("Gare de Bécon-les-Bruyères", selections.lineL.station)
+        assertEquals(timestamp("2026-01-15T09:10:00Z"), selections.lineL.departure?.timeEpochMillis)
+        assertEquals("Gare Saint-Lazare", selections.lineL.departure?.destination)
     }
 
     @Test
-    fun usesFrancoisMitterrandBeforeFive() {
+    fun usesOtherSchedulesBeforeFive() {
         val now = timestamp("2026-01-15T03:00:00Z")
         val json = json(
-            morning = listOf(
+            rerCMorning = listOf(
                 timestamp("2026-01-15T03:05:00Z") to "Invalides"
             ),
-            afternoon = listOf(
+            rerCOther = listOf(
                 timestamp("2026-01-15T03:05:00Z") to "Dourdan"
+            ),
+            lineLMorning = listOf(
+                timestamp("2026-01-15T03:05:00Z") to "Nanterre Université"
+            ),
+            lineLOther = listOf(
+                timestamp("2026-01-15T03:05:00Z") to "Gare Saint-Lazare"
             )
         )
 
-        val selection = RerCScheduleParser.parse(json, now)
+        val selections = RerCScheduleParser.parse(json, now)
 
-        assertEquals("Bibliothèque François Mitterrand", selection.station)
-        assertEquals("Dourdan", selection.departure?.destination)
+        assertEquals("Bibliothèque François Mitterrand", selections.rerC.station)
+        assertEquals("Dourdan", selections.rerC.departure?.destination)
+        assertEquals("Gare de Bécon-les-Bruyères", selections.lineL.station)
+        assertEquals("Gare Saint-Lazare", selections.lineL.departure?.destination)
     }
 
     @Test
-    fun returnsSelectionWithoutDepartureWhenNoFutureTrainIsAvailable() {
+    fun returnsSelectionsWithoutDeparturesWhenNoFutureTrainIsAvailable() {
         val now = timestamp("2026-01-15T08:00:00Z")
         val json = json(
-            morning = listOf(
+            rerCMorning = listOf(
                 timestamp("2026-01-15T07:59:00Z") to "Invalides"
             ),
-            afternoon = emptyList()
+            rerCOther = emptyList(),
+            lineLMorning = listOf(
+                timestamp("2026-01-15T07:59:00Z") to "Nanterre Université"
+            ),
+            lineLOther = emptyList()
         )
 
-        val selection = RerCScheduleParser.parse(json, now)
+        val selections = RerCScheduleParser.parse(json, now)
 
-        assertEquals("Saint-Chéron", selection.station)
-        assertNull(selection.departure)
+        assertEquals("Saint-Chéron", selections.rerC.station)
+        assertNull(selections.rerC.departure)
+        assertEquals("Gare Saint-Lazare", selections.lineL.station)
+        assertNull(selections.lineL.departure)
     }
 
     private fun timestamp(value: String): Long = Instant.parse(value).toEpochMilli()
 
     private fun json(
-        morning: List<Pair<Long, String>>,
-        afternoon: List<Pair<Long, String>>
+        rerCMorning: List<Pair<Long, String>>,
+        rerCOther: List<Pair<Long, String>>,
+        lineLMorning: List<Pair<Long, String>>,
+        lineLOther: List<Pair<Long, String>>
     ): String {
         return """
             {
-              "saintCheron": {
-                "station": "Saint-Chéron",
-                "direction": "Paris / Invalides",
-                "departures": ${departuresJson(morning)}
+              "rerC": {
+                "morning": ${scheduleJson("Saint-Chéron", "Paris / Invalides", rerCMorning)},
+                "other": ${scheduleJson("Bibliothèque François Mitterrand", "Dourdan", rerCOther)}
               },
-              "francoisMitterrand": {
-                "station": "Bibliothèque François Mitterrand",
-                "direction": "Dourdan",
-                "departures": ${departuresJson(afternoon)}
+              "lineL": {
+                "morning": ${scheduleJson("Gare Saint-Lazare", "Toutes directions", lineLMorning)},
+                "other": ${scheduleJson("Gare de Bécon-les-Bruyères", "Gare Saint-Lazare", lineLOther)}
               }
+            }
+        """.trimIndent()
+    }
+
+    private fun scheduleJson(
+        station: String,
+        direction: String,
+        departures: List<Pair<Long, String>>
+    ): String {
+        return """
+            {
+              "station": "$station",
+              "direction": "$direction",
+              "departures": ${departuresJson(departures)}
             }
         """.trimIndent()
     }

@@ -11,63 +11,92 @@ import java.util.Date
 
 object WidgetUpdater {
     fun showLoading(context: Context, appWidgetIds: IntArray) {
-        update(
-            context = context,
-            appWidgetIds = appWidgetIds,
-            time = context.getString(R.string.time_placeholder),
-            destination = context.getString(R.string.loading),
-            station = null
+        showMessage(context, appWidgetIds, context.getString(R.string.loading))
+    }
+
+    fun showError(context: Context) {
+        showMessage(
+            context,
+            allWidgetIds(context),
+            context.getString(R.string.error_data)
         )
     }
 
-    fun showMessage(context: Context, message: String, station: String? = null) {
-        update(
-            context = context,
-            appWidgetIds = allWidgetIds(context),
-            time = context.getString(R.string.time_placeholder),
-            destination = message,
-            station = station
-        )
-    }
-
-    fun showDeparture(context: Context, station: String, departure: Departure) {
-        val time = DateFormat.getTimeFormat(context).format(Date(departure.timeEpochMillis))
-        val destination = context.getString(R.string.destination_format, departure.destination)
-        update(
-            context = context,
-            appWidgetIds = allWidgetIds(context),
-            time = time,
-            destination = destination,
-            station = station
-        )
-    }
-
-    private fun allWidgetIds(context: Context): IntArray {
-        val componentName = ComponentName(context, RerCAppWidgetProvider::class.java)
-        return AppWidgetManager.getInstance(context).getAppWidgetIds(componentName)
-    }
-
-    private fun update(
-        context: Context,
-        appWidgetIds: IntArray,
-        time: String,
-        destination: String,
-        station: String?
-    ) {
+    fun showSelections(context: Context, selections: WidgetSelections) {
         val appWidgetManager = AppWidgetManager.getInstance(context)
-        appWidgetIds.forEach { appWidgetId ->
+        allWidgetIds(context).forEach { appWidgetId ->
             val views = RemoteViews(context.packageName, R.layout.rer_c_widget)
-            val title = station?.let { context.getString(R.string.widget_title_format, it) }
-                ?: context.getString(R.string.widget_title)
-            views.setTextViewText(R.id.widget_title, title)
-            views.setTextViewText(R.id.departure_time, time)
-            views.setTextViewText(R.id.destination, destination)
+            setSelection(
+                views = views,
+                context = context,
+                titleId = R.id.rer_c_title,
+                timeId = R.id.rer_c_time,
+                destinationId = R.id.rer_c_destination,
+                titleFormatRes = R.string.rer_c_title_format,
+                selection = selections.rerC
+            )
+            setSelection(
+                views = views,
+                context = context,
+                titleId = R.id.line_l_title,
+                timeId = R.id.line_l_time,
+                destinationId = R.id.line_l_destination,
+                titleFormatRes = R.string.line_l_title_format,
+                selection = selections.lineL
+            )
             views.setOnClickPendingIntent(
                 R.id.refresh_icon,
                 refreshPendingIntent(context, appWidgetId)
             )
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
+    }
+
+    private fun setSelection(
+        views: RemoteViews,
+        context: Context,
+        titleId: Int,
+        timeId: Int,
+        destinationId: Int,
+        titleFormatRes: Int,
+        selection: ScheduleSelection
+    ) {
+        views.setTextViewText(titleId, context.getString(titleFormatRes, selection.station))
+        val departure = selection.departure
+        if (departure == null) {
+            views.setTextViewText(timeId, context.getString(R.string.time_placeholder))
+            views.setTextViewText(destinationId, context.getString(R.string.no_departure))
+        } else {
+            val time = DateFormat.getTimeFormat(context).format(Date(departure.timeEpochMillis))
+            views.setTextViewText(timeId, time)
+            views.setTextViewText(
+                destinationId,
+                context.getString(R.string.destination_format, departure.destination)
+            )
+        }
+    }
+
+    private fun showMessage(context: Context, appWidgetIds: IntArray, message: String) {
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+        appWidgetIds.forEach { appWidgetId ->
+            val views = RemoteViews(context.packageName, R.layout.rer_c_widget)
+            views.setTextViewText(R.id.rer_c_title, context.getString(R.string.rer_c_title))
+            views.setTextViewText(R.id.line_l_title, context.getString(R.string.line_l_title))
+            views.setTextViewText(R.id.rer_c_time, context.getString(R.string.time_placeholder))
+            views.setTextViewText(R.id.line_l_time, context.getString(R.string.time_placeholder))
+            views.setTextViewText(R.id.rer_c_destination, message)
+            views.setTextViewText(R.id.line_l_destination, message)
+            views.setOnClickPendingIntent(
+                R.id.refresh_icon,
+                refreshPendingIntent(context, appWidgetId)
+            )
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+    }
+
+    private fun allWidgetIds(context: Context): IntArray {
+        val componentName = ComponentName(context, RerCAppWidgetProvider::class.java)
+        return AppWidgetManager.getInstance(context).getAppWidgetIds(componentName)
     }
 
     private fun refreshPendingIntent(context: Context, appWidgetId: Int): PendingIntent {

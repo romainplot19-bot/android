@@ -5,7 +5,7 @@ import android.content.Context
 class RerCScheduleRepository(
     private val context: Context
 ) {
-    fun fetchSelection(nowEpochMillis: Long = System.currentTimeMillis()): ScheduleSelection {
+    fun fetchSelections(nowEpochMillis: Long = System.currentTimeMillis()): WidgetSelections {
         val json = context.assets.open(ASSET_NAME).bufferedReader().use { it.readText() }
         return RerCScheduleParser.parse(json, nowEpochMillis)
     }
