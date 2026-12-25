@@ -2,6 +2,8 @@
 <resources>
     <color name="rer_c_yellow">#FFBE00</color>
     <color name="widget_background">#FF1A1A1A</color>
-    <color name="widget_text_primary">#FFFFFFFF</color>
-    <color name="widget_text_secondary">#FFD0D0D0</color>
+    <color name="widget_surface">#FFFFFBF0</color>
+    <color name="widget_text_primary">#FF1A1A1A</color>
+    <color name="widget_text_secondary">#FF555555</color>
+    <color name="widget_accent_text">#FF8A6D00</color>
 </resources>

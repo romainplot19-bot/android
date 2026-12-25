@@ -57,7 +57,7 @@ object WidgetUpdater {
             views.setTextViewText(R.id.departure_time, time)
             views.setTextViewText(R.id.destination, destination)
             views.setOnClickPendingIntent(
-                R.id.refresh_button,
+                R.id.refresh_icon,
                 refreshPendingIntent(context, appWidgetId)
             )
             appWidgetManager.updateAppWidget(appWidgetId, views)
