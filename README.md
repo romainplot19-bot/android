@@ -7,15 +7,10 @@ Le widget utilise l’API officielle **Île-de-France Mobilités — Prochains p
 ## Configuration de la clé API
 
 1. Créez un compte sur le [portail API Île-de-France Mobilités](https://portal.api.iledefrance-mobilites.fr/fr/) et souscrivez à l’API « Prochains passages — requête unitaire ».
-2. Créez un fichier `local.properties` à la racine du projet avec :
+2. Installez le APK et ouvrez l’application **Widget RER C**.
+3. Saisissez votre clé API dans le champ prévu, puis touchez **Enregistrer la clé**.
 
-   ```properties
-   IDFM_API_KEY=votre_cle_api
-   ```
-
-3. Ne committez jamais `local.properties` : il est déjà exclu par `.gitignore`.
-
-Sans clé API, le widget affiche une erreur de configuration au lieu d’essayer d’accéder à l’API.
+La clé est enregistrée uniquement dans les préférences privées de l’application sur cet appareil. Elle n’est ni commitée ni incluse dans le APK. Sans clé API, le widget affiche une erreur de configuration au lieu d’essayer d’accéder à l’API.
 
 ## Paramètres RER C
 
@@ -38,4 +33,4 @@ Le APK de debug est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Installation du widget
 
-Installez le APK sur un téléphone Android, puis ajoutez le widget **Prochain RER C — Saint-Chéron** depuis la liste des widgets de l’écran d’accueil.
+Installez le APK sur un téléphone Android, ouvrez l’application pour saisir votre clé API, puis ajoutez le widget **Prochain RER C — Saint-Chéron** depuis la liste des widgets de l’écran d’accueil.

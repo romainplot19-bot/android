@@ -10,7 +10,7 @@ class RerCRepository(
     private val endpoint: String = DEFAULT_ENDPOINT
 ) {
     fun fetchNextDeparture(nowEpochMillis: Long = System.currentTimeMillis()): Departure? {
-        require(apiKey.isNotBlank()) { "IDFM_API_KEY manquant" }
+        require(apiKey.isNotBlank()) { "Clé API IDFM manquante" }
         val monitoringRef = URLEncoder.encode(STOP_AREA, "UTF-8")
         val connection = URL("$endpoint?MonitoringRef=$monitoringRef").openConnection() as HttpURLConnection
 

@@ -9,7 +9,8 @@ class RerCUpdateWorker(
     params: WorkerParameters
 ) : Worker(appContext, params) {
     override fun doWork(): Result {
-        if (BuildConfig.IDFM_API_KEY.isBlank()) {
+        val apiKey = ApiKeyStore.get(applicationContext)
+        if (apiKey.isBlank()) {
             WidgetUpdater.showMessage(
                 applicationContext,
                 applicationContext.getString(R.string.error_api_key)
@@ -18,7 +19,7 @@ class RerCUpdateWorker(
         }
 
         return try {
-            val departure = RerCRepository(BuildConfig.IDFM_API_KEY).fetchNextDeparture()
+            val departure = RerCRepository(apiKey).fetchNextDeparture()
             if (departure == null) {
                 WidgetUpdater.showMessage(
                     applicationContext,

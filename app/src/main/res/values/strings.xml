@@ -6,13 +6,17 @@
     <string name="time_placeholder">--:--</string>
     <string name="loading">Chargement…</string>
     <string name="no_departure">Aucun départ vers Paris / Invalides</string>
-    <string name="error_api_key">Clé API IDFM manquante</string>
+    <string name="error_api_key">Clé API manquante — ouvrez l’application</string>
     <string name="error_network">Départs indisponibles</string>
     <string name="destination_format">Vers %1$s</string>
     <string name="refresh">Actualiser</string>
     <string name="main_title">Widget RER C — Saint-Chéron</string>
     <string name="main_instructions">Ajoutez le widget depuis les widgets de votre écran d’accueil. Il affichera le prochain train vers Paris / Invalides, sans les trains vers Dourdan.</string>
-    <string name="main_api_key">Configurez la clé API Île-de-France Mobilités dans local.properties avant de compiler.</string>
+    <string name="main_api_key">Saisissez votre clé API Île-de-France Mobilités. Elle sera enregistrée uniquement sur cet appareil.</string>
+    <string name="api_key_hint">Clé API IDFM</string>
+    <string name="save_api_key">Enregistrer la clé</string>
+    <string name="api_key_saved">Clé enregistrée</string>
+    <string name="api_key_required">Saisissez une clé API</string>
     <string name="refresh_widget">Actualiser le widget</string>
     <string name="refresh_done">Actualisation demandée</string>
 </resources>
