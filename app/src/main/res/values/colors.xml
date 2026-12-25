@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="rer_c_yellow">#FFBE00</color>
-    <color name="widget_background">#FF1A1A1A</color>
-    <color name="widget_surface">#FFFFFBF0</color>
-    <color name="widget_text_primary">#FF1A1A1A</color>
-    <color name="widget_text_secondary">#FF555555</color>
-    <color name="widget_accent_text">#FF8A6D00</color>
+    <color name="widget_background">#FF121418</color>
+    <color name="widget_gradient_start">#FF4C1D95</color>
+    <color name="widget_gradient_center">#FF1E3A8A</color>
+    <color name="widget_gradient_end">#FF0F172A</color>
+    <color name="widget_border">#33FFFFFF</color>
+    <color name="widget_text_primary">#FFFFFFFF</color>
+    <color name="widget_text_secondary">#FFB8BEC9</color>
+    <color name="widget_accent_text">#FF8AB4F8</color>
 </resources>
