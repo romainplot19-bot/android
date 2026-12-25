@@ -10,14 +10,20 @@ class RerCUpdateWorker(
 ) : Worker(appContext, params) {
     override fun doWork(): Result {
         return try {
-            val departure = RerCScheduleRepository(applicationContext).fetchNextDeparture()
+            val selection = RerCScheduleRepository(applicationContext).fetchSelection()
+            val departure = selection.departure
             if (departure == null) {
                 WidgetUpdater.showMessage(
                     applicationContext,
-                    applicationContext.getString(R.string.no_departure)
+                    applicationContext.getString(R.string.no_departure),
+                    selection.station
                 )
             } else {
-                WidgetUpdater.showDeparture(applicationContext, departure)
+                WidgetUpdater.showDeparture(
+                    applicationContext,
+                    selection.station,
+                    departure
+                )
             }
             Result.success()
         } catch (exception: Exception) {

@@ -15,27 +15,30 @@ object WidgetUpdater {
             context = context,
             appWidgetIds = appWidgetIds,
             time = context.getString(R.string.time_placeholder),
-            destination = context.getString(R.string.loading)
+            destination = context.getString(R.string.loading),
+            station = null
         )
     }
 
-    fun showMessage(context: Context, message: String) {
+    fun showMessage(context: Context, message: String, station: String? = null) {
         update(
             context = context,
             appWidgetIds = allWidgetIds(context),
             time = context.getString(R.string.time_placeholder),
-            destination = message
+            destination = message,
+            station = station
         )
     }
 
-    fun showDeparture(context: Context, departure: Departure) {
+    fun showDeparture(context: Context, station: String, departure: Departure) {
         val time = DateFormat.getTimeFormat(context).format(Date(departure.timeEpochMillis))
         val destination = context.getString(R.string.destination_format, departure.destination)
         update(
             context = context,
             appWidgetIds = allWidgetIds(context),
             time = time,
-            destination = destination
+            destination = destination,
+            station = station
         )
     }
 
@@ -48,12 +51,15 @@ object WidgetUpdater {
         context: Context,
         appWidgetIds: IntArray,
         time: String,
-        destination: String
+        destination: String,
+        station: String?
     ) {
         val appWidgetManager = AppWidgetManager.getInstance(context)
         appWidgetIds.forEach { appWidgetId ->
             val views = RemoteViews(context.packageName, R.layout.rer_c_widget)
-            views.setTextViewText(R.id.widget_title, context.getString(R.string.widget_title))
+            val title = station?.let { context.getString(R.string.widget_title_format, it) }
+                ?: context.getString(R.string.widget_title)
+            views.setTextViewText(R.id.widget_title, title)
             views.setTextViewText(R.id.departure_time, time)
             views.setTextViewText(R.id.destination, destination)
             views.setOnClickPendingIntent(

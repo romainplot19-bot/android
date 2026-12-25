@@ -4,3 +4,8 @@ data class Departure(
     val timeEpochMillis: Long,
     val destination: String
 )
+
+data class ScheduleSelection(
+    val station: String,
+    val departure: Departure?
+)

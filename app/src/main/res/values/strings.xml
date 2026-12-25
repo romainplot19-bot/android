@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Widget RER C</string>
-    <string name="widget_label">Prochain RER C — Saint-Chéron</string>
-    <string name="widget_title">RER C · Saint-Chéron</string>
+    <string name="widget_label">Prochain RER C</string>
+    <string name="widget_title">Prochain RER C</string>
+    <string name="widget_title_format">RER C · %1$s</string>
     <string name="time_placeholder">--:--</string>
     <string name="loading">Chargement…</string>
-    <string name="no_departure">Aucun départ à venir dans les horaires disponibles</string>
+    <string name="no_departure">Aucun départ à venir</string>
     <string name="error_data">Horaires indisponibles</string>
     <string name="destination_format">Vers %1$s</string>
     <string name="refresh">Actualiser</string>
-    <string name="main_title">Widget RER C — Saint-Chéron</string>
-    <string name="main_instructions">Ajoutez le widget depuis les widgets de votre écran d’accueil. Il affichera le prochain train vers Paris / Invalides, sans les trains vers Dourdan.</string>
+    <string name="main_title">Widget RER C</string>
+    <string name="main_instructions">De 05:00 à 10:00 : Saint-Chéron. À partir de 10:00 : Bibliothèque François Mitterrand → Dourdan. Ajoutez le widget depuis les widgets de votre écran d’accueil.</string>
     <string name="main_data_source">Horaires théoriques · données publiques GTFS Île-de-France Mobilités</string>
     <string name="refresh_widget">Actualiser le widget</string>
     <string name="refresh_done">Actualisation demandée</string>
