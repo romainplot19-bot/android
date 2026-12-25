@@ -10,4 +10,5 @@
     <string name="setup_instructions">Choisissez une ville ou votre position, puis connectez votre compte Google. Le widget se met à jour automatiquement.</string>
     <string name="next_event">Prochain événement</string>
     <string name="configure_widget">Configurer le widget</string>
+    <string name="refresh_widget">Actualiser le widget</string>
 </resources>

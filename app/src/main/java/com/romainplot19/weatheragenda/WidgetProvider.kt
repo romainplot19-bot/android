@@ -27,7 +27,17 @@ class WidgetProvider : AppWidgetProvider() {
         WidgetUpdateWorker.cancel(context)
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_REFRESH) {
+            updateAll(context)
+            WidgetUpdateWorker.enqueue(context)
+        }
+    }
+
     companion object {
+        const val ACTION_REFRESH = "com.romainplot19.weatheragenda.action.REFRESH"
+
         private val weatherPackages = listOf(
             "com.google.android.apps.weather",
             "com.sec.android.app.weather",
@@ -82,6 +92,14 @@ class WidgetProvider : AppWidgetProvider() {
                 flags
             )
             views.setOnClickPendingIntent(R.id.widget_settings, settingsClick)
+
+            val refreshClick = PendingIntent.getBroadcast(
+                context,
+                3,
+                Intent(context, WidgetProvider::class.java).setAction(ACTION_REFRESH),
+                flags
+            )
+            views.setOnClickPendingIntent(R.id.widget_refresh, refreshClick)
 
             val weatherClick = PendingIntent.getActivity(
                 context,
