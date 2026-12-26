@@ -19,7 +19,8 @@ class RerCScheduleParserTest {
             ),
             lineLMorning = listOf(
                 timestamp("2026-01-15T08:05:00Z") to "Gare Saint-Lazare",
-                timestamp("2026-01-15T08:10:00Z") to "Nanterre Université"
+                timestamp("2026-01-15T08:06:00Z") to "Nanterre Université",
+                timestamp("2026-01-15T08:10:00Z") to "Bécon-les-Bruyères"
             ),
             lineLOther = listOf(
                 timestamp("2026-01-15T08:05:00Z") to "Gare Saint-Lazare"
@@ -33,7 +34,7 @@ class RerCScheduleParserTest {
         assertEquals("Invalides", selections.rerC.departure?.destination)
         assertEquals("Gare Saint-Lazare", selections.lineL.station)
         assertEquals(timestamp("2026-01-15T08:10:00Z"), selections.lineL.departure?.timeEpochMillis)
-        assertEquals("Nanterre Université", selections.lineL.departure?.destination)
+        assertEquals("Bécon-les-Bruyères", selections.lineL.departure?.destination)
     }
 
     @Test
@@ -101,7 +102,7 @@ class RerCScheduleParserTest {
             ),
             rerCOther = emptyList(),
             lineLMorning = listOf(
-                timestamp("2026-01-15T07:59:00Z") to "Nanterre Université"
+                timestamp("2026-01-15T07:59:00Z") to "Bécon-les-Bruyères"
             ),
             lineLOther = emptyList()
         )
@@ -129,7 +130,7 @@ class RerCScheduleParserTest {
                 "other": ${scheduleJson("Bibliothèque François Mitterrand", "Dourdan", rerCOther)}
               },
               "lineL": {
-                "morning": ${scheduleJson("Gare Saint-Lazare", "Toutes directions", lineLMorning)},
+                "morning": ${scheduleJson("Gare Saint-Lazare", "Bécon-les-Bruyères", lineLMorning)},
                 "other": ${scheduleJson("Gare de Bécon-les-Bruyères", "Gare Saint-Lazare", lineLOther)}
               }
             }

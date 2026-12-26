@@ -78,7 +78,7 @@ def collect_stops(archive, trip_ids, stop_ids):
             max_sequence[trip_id] = sequence
             last_stop[trip_id] = row["stop_id"]
         if row["stop_id"] in stop_ids and row["departure_time"]:
-            rows_by_stop[row["stop_id"]].append((trip_id, row["departure_time"]))
+            rows_by_stop[row["stop_id"]].append((trip_id, row["departure_time"], sequence))
     return rows_by_stop, last_stop
 
 
@@ -98,16 +98,12 @@ def matches_direction(destination, direction):
         return "dourdan" not in normalized
     if direction == "dourdan":
         return "dourdan" in normalized
-    if direction == "all_except_saint_lazare":
-        return "saint lazare" not in normalized
-    if direction == "saint_lazare":
-        return "saint lazare" in normalized
     return True
 
 
 def generate_departures(trips, rows, last_stop, stop_names, active_dates, now, end, direction):
     departures = set()
-    for trip_id, departure_time in rows:
+    for trip_id, departure_time, _ in rows:
         trip = trips[trip_id]
         destination = stop_names.get(last_stop.get(trip_id, ""), "")
         if not destination or not matches_direction(destination, direction):
@@ -116,6 +112,37 @@ def generate_departures(trips, rows, last_stop, stop_names, active_dates, now, e
             departure = gtfs_datetime(service_date, departure_time)
             if now <= departure <= end:
                 departures.add((int(departure.timestamp() * 1000), destination))
+    return departures
+
+
+def generate_line_l_departures(
+    trips,
+    rows_by_stop,
+    active_dates,
+    now,
+    end,
+    origin_stop_id,
+    target_stop_id,
+    origin_before_target,
+    destination_label,
+):
+    target_sequences = {
+        trip_id: sequence
+        for trip_id, _, sequence in rows_by_stop[target_stop_id]
+    }
+    departures = set()
+    for trip_id, departure_time, origin_sequence in rows_by_stop[origin_stop_id]:
+        target_sequence = target_sequences.get(trip_id)
+        if target_sequence is None:
+            continue
+        if origin_before_target and origin_sequence >= target_sequence:
+            continue
+        if not origin_before_target and origin_sequence <= target_sequence:
+            continue
+        for service_date in active_dates.get(trips[trip_id]["service_id"], set()):
+            departure = gtfs_datetime(service_date, departure_time)
+            if now <= departure <= end:
+                departures.add((int(departure.timestamp() * 1000), destination_label))
     return departures
 
 
@@ -162,25 +189,27 @@ def generate(archive_path, output_path):
             end,
             "dourdan",
         )
-        line_l_morning = generate_departures(
+        line_l_morning = generate_line_l_departures(
             trips,
-            rows_by_stop[SAINT_LAZARE_STOP_ID],
-            last_stop,
-            stop_names,
+            rows_by_stop,
             active_dates,
             now,
             end,
-            "all_except_saint_lazare",
+            SAINT_LAZARE_STOP_ID,
+            BECON_STOP_ID,
+            True,
+            "Bécon-les-Bruyères",
         )
-        line_l_other = generate_departures(
+        line_l_other = generate_line_l_departures(
             trips,
-            rows_by_stop[BECON_STOP_ID],
-            last_stop,
-            stop_names,
+            rows_by_stop,
             active_dates,
             now,
             end,
-            "saint_lazare",
+            BECON_STOP_ID,
+            SAINT_LAZARE_STOP_ID,
+            False,
+            "Gare Saint-Lazare",
         )
 
     payload = {
@@ -197,7 +226,7 @@ def generate(archive_path, output_path):
         "lineL": {
             "morning": schedule_payload(
                 "Gare Saint-Lazare",
-                "Toutes directions",
+                "Bécon-les-Bruyères",
                 line_l_morning,
             ),
             "other": schedule_payload(

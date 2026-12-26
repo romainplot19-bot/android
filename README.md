@@ -9,7 +9,7 @@ Application Android autonome qui affiche deux prochains départs dans le même w
 
 ## Ligne L
 
-- **De 05:00 à 10:00** : départ de **Gare Saint-Lazare**, toutes directions.
+- **De 05:00 à 10:00** : départ de **Gare Saint-Lazare** vers **Bécon-les-Bruyères**.
 - **À partir de 10:00**, et en dehors de cette plage : départ de **Gare de Bécon-les-Bruyères** vers **Gare Saint-Lazare**.
 
 Le widget utilise les **horaires publics GTFS d’Île-de-France Mobilités**. Ce sont des horaires théoriques : aucune clé API n’est nécessaire, mais les retards et perturbations en temps réel ne sont pas pris en compte.

@@ -17,9 +17,10 @@ object RerCScheduleParser {
     private const val DEFAULT_BECON = "Gare de Bécon-les-Bruyères"
     private const val DOURDAN = "dourdan"
     private const val SAINT_LAZARE = "saint lazare"
+    private const val BECON = "becon"
     private const val DIRECTION_PARIS = "paris"
     private const val DIRECTION_DOURDAN = "dourdan"
-    private const val DIRECTION_ALL_EXCEPT_SAINT_LAZARE = "all_except_saint_lazare"
+    private const val DIRECTION_BECON = "becon"
     private const val DIRECTION_SAINT_LAZARE = "saint_lazare"
     private val PARIS_ZONE: ZoneId = ZoneId.of("Europe/Paris")
 
@@ -37,11 +38,7 @@ object RerCScheduleParser {
             schedule = root.optJSONObject(LINE_L_KEY)?.optJSONObject(periodKey),
             defaultStation = if (useMorning) DEFAULT_SAINT_LAZARE else DEFAULT_BECON,
             nowEpochMillis = nowEpochMillis,
-            direction = if (useMorning) {
-                DIRECTION_ALL_EXCEPT_SAINT_LAZARE
-            } else {
-                DIRECTION_SAINT_LAZARE
-            }
+            direction = if (useMorning) DIRECTION_BECON else DIRECTION_SAINT_LAZARE
         )
         return WidgetSelections(rerC, lineL)
     }
@@ -80,7 +77,7 @@ object RerCScheduleParser {
         return when (direction) {
             DIRECTION_PARIS -> !normalized.contains(DOURDAN)
             DIRECTION_DOURDAN -> normalized.contains(DOURDAN)
-            DIRECTION_ALL_EXCEPT_SAINT_LAZARE -> !normalized.contains(SAINT_LAZARE)
+            DIRECTION_BECON -> normalized.contains(BECON)
             DIRECTION_SAINT_LAZARE -> normalized.contains(SAINT_LAZARE)
             else -> true
         }
