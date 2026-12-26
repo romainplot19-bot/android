@@ -1,19 +1,11 @@
 package com.romainplot19.weatheragenda
 
 import android.content.Context
-import com.google.api.client.extensions.android.http.AndroidHttp
-import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential
-import com.google.api.client.googleapis.json.GoogleJsonResponseException
-import com.google.api.client.json.gson.GsonFactory
-import com.google.api.client.util.ExponentialBackOff
-import com.google.api.client.util.DateTime
-import com.google.api.services.calendar.Calendar
-import com.google.api.services.calendar.CalendarScopes
-import com.google.api.services.calendar.model.Event as GoogleEvent
+import android.database.Cursor
+import android.provider.CalendarContract
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.Collections
 
 data class CalendarEvent(
     val title: String,
@@ -23,85 +15,97 @@ data class CalendarEvent(
 )
 
 class CalendarRepository(private val context: Context) {
-    fun nextEvent(accountName: String): CalendarEvent? {
-        val credential = GoogleAccountCredential.usingOAuth2(
-            context,
-            Collections.singletonList(CalendarScopes.CALENDAR_READONLY)
-        )
-            .setBackOff(ExponentialBackOff())
-            .setSelectedAccountName(accountName)
-        val service = Calendar.Builder(
-            AndroidHttp.newCompatibleTransport(),
-            GsonFactory.getDefaultInstance(),
-            credential
-        )
-            .setApplicationName("Meteo Agenda Widget")
-            .build()
-        val nowMillis = System.currentTimeMillis()
-        val timeMinMillis = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val entries = service.calendarList().list()
-            .setMaxResults(100)
-            .execute()
-            .getItems()
-            .orEmpty()
-        val calendars = entries.take(20)
-        val upcoming = mutableListOf<CalendarEvent>()
+    fun nextEvent(): CalendarEvent? {
+        val now = System.currentTimeMillis()
+        return queryCalendarIds()
+            .mapNotNull { calendarId -> queryNextEvent(calendarId, now) }
+            .minByOrNull { it.startEpochMillis }
+    }
 
-        for (calendar in calendars) {
-            val calendarId = calendar.getId() ?: continue
-            try {
-                val events = service.events().list(calendarId)
-                    .setTimeMin(DateTime(timeMinMillis))
-                    .setMaxResults(10)
-                    .setSingleEvents(true)
-                    .setOrderBy("startTime")
-                    .execute()
-                    .getItems()
-                    .orEmpty()
-                upcoming += events.mapNotNull { it.toCalendarEvent() }
-            } catch (exception: GoogleJsonResponseException) {
-                if (exception.statusCode != 404 && exception.statusCode != 403) {
-                    throw exception
-                }
+    private fun queryCalendarIds(): List<Long> {
+        val resolver = context.contentResolver
+        val projection = arrayOf(CalendarContract.Calendars._ID)
+        val cursor = resolver.query(
+            CalendarContract.Calendars.CONTENT_URI,
+            projection,
+            null,
+            null,
+            null
+        ) ?: return emptyList()
+        try {
+            val idColumn = cursor.getColumnIndexOrThrow(CalendarContract.Calendars._ID)
+            val ids = mutableListOf<Long>()
+            while (cursor.moveToNext()) {
+                ids += cursor.getLong(idColumn)
             }
+            return ids
+        } finally {
+            cursor.close()
         }
+    }
 
-        return upcoming
-            .filter { event ->
-                if (event.allDay) {
+    private fun queryNextEvent(calendarId: Long, now: Long): CalendarEvent? {
+        val resolver = context.contentResolver
+        val projection = arrayOf(
+            CalendarContract.Events.TITLE,
+            CalendarContract.Events.DTSTART,
+            CalendarContract.Events.DTEND,
+            CalendarContract.Events.ALL_DAY
+        )
+        val selection = "${CalendarContract.Events.CALENDAR_ID}=?"
+        val cursor = resolver.query(
+            CalendarContract.Events.CONTENT_URI,
+            projection,
+            selection,
+            arrayOf(calendarId.toString()),
+            "${CalendarContract.Events.DTSTART} ASC"
+        ) ?: return null
+        try {
+            val today = LocalDate.now()
+            val upcoming = mutableListOf<CalendarEvent>()
+            while (cursor.moveToNext()) {
+                val event = cursor.toCalendarEvent() ?: continue
+                val include = if (event.allDay) {
                     val endDate = event.endEpochMillis?.let {
                         Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
                     } ?: Instant.ofEpochMilli(event.startEpochMillis)
                         .atZone(ZoneId.systemDefault())
                         .toLocalDate()
-                    !endDate.isBefore(LocalDate.now())
+                    !endDate.isBefore(today)
                 } else {
-                    (event.endEpochMillis ?: event.startEpochMillis) >= nowMillis
+                    (event.endEpochMillis ?: event.startEpochMillis) >= now
+                }
+                if (include) {
+                    upcoming += event
                 }
             }
-            .minByOrNull { it.startEpochMillis }
+            return upcoming.minByOrNull { it.startEpochMillis }
+        } finally {
+            cursor.close()
+        }
     }
 
-    private fun GoogleEvent.toCalendarEvent(): CalendarEvent? {
-        val start = getStart() ?: return null
-        val startDateTime = start.getDateTime()
-        val startDate = start.getDate()
-        if (startDateTime == null && startDate == null) {
+    private fun Cursor.toCalendarEvent(): CalendarEvent? {
+        val titleIndex = getColumnIndex(CalendarContract.Events.TITLE)
+        val startIndex = getColumnIndex(CalendarContract.Events.DTSTART)
+        if (titleIndex < 0 || startIndex < 0 || isNull(startIndex)) {
             return null
         }
-        val end = getEnd()
-        val endDateTime = end?.getDateTime()
-        val endDate = end?.getDate()
-        val endEpochMillis = when {
-            endDateTime != null -> endDateTime.value
-            endDate != null -> endDate.value
-            else -> null
+        val title = getString(titleIndex)?.ifBlank { "Sans titre" } ?: "Sans titre"
+        val start = getLong(startIndex)
+        val endIndex = getColumnIndex(CalendarContract.Events.DTEND)
+        val end = if (endIndex >= 0 && !isNull(endIndex)) {
+            getLong(endIndex).takeIf { it > 0 }
+        } else {
+            null
         }
+        val allDayIndex = getColumnIndex(CalendarContract.Events.ALL_DAY)
+        val allDay = allDayIndex >= 0 && getInt(allDayIndex) == 1
         return CalendarEvent(
-            title = getSummary()?.ifBlank { "Sans titre" } ?: "Sans titre",
-            startEpochMillis = startDateTime?.value ?: startDate?.value ?: return null,
-            endEpochMillis = endEpochMillis,
-            allDay = startDateTime == null
+            title = title,
+            startEpochMillis = start,
+            endEpochMillis = end,
+            allDay = allDay
         )
     }
 }
