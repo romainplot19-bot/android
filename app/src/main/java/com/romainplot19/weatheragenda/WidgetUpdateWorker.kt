@@ -1,15 +1,17 @@
 package com.romainplot19.weatheragenda
 
 import android.content.Context
-import androidx.work.Constraints
-import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.google.android.gms.auth.UserRecoverableAuthException
+import com.google.api.client.googleapis.extensions.android.gms.auth.UserRecoverableAuthIOException
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -36,16 +38,21 @@ class WidgetUpdateWorker(
             store.saveWeatherError("Choisissez une ville dans l’application")
         }
 
-        if (!store.calendarEnabled) {
+        val accountName = store.accountName
+        if (accountName.isNullOrBlank()) {
             store.saveEventError("Connectez Google Agenda dans l’application")
         } else {
             try {
-                val event = CalendarRepository(applicationContext).nextEvent()
+                val event = CalendarRepository(applicationContext).nextEvent(accountName)
                 if (event == null) {
                     store.saveEvent(null, null)
                 } else {
                     store.saveEvent(event.title, formatEventTime(event))
                 }
+            } catch (exception: UserRecoverableAuthException) {
+                store.saveEventError("Autorisation Google requise")
+            } catch (exception: UserRecoverableAuthIOException) {
+                store.saveEventError("Autorisation Google requise")
             } catch (exception: Exception) {
                 store.saveEventError("Agenda indisponible")
             }
