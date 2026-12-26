@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Widget RER C et L</string>
+    <string name="widget_label">Prochains trains RER C et L</string>
+    <string name="rer_c_title">RER C</string>
+    <string name="line_l_title">Ligne L</string>
+    <string name="rer_c_title_format">RER C · %1$s</string>
+    <string name="line_l_title_format">Ligne L · %1$s</string>
+    <string name="time_placeholder">--:--</string>
+    <string name="loading">Chargement…</string>
+    <string name="no_departure">Aucun départ à venir</string>
+    <string name="error_data">Horaires indisponibles</string>
+    <string name="destination_format">Vers %1$s</string>
+    <string name="refresh">Actualiser</string>
+    <string name="main_title">Widget RER C et L</string>
+    <string name="main_instructions">RER C : Saint-Chéron de 05:00 à 10:00, puis François Mitterrand → Dourdan. Ligne L : Saint-Lazare de 05:00 à 10:00, puis Bécon-les-Bruyères → Saint-Lazare. Ajoutez le widget depuis les widgets de votre écran d’accueil.</string>
+    <string name="main_data_source">Horaires théoriques · données publiques GTFS Île-de-France Mobilités</string>
+    <string name="refresh_widget">Actualiser le widget</string>
+    <string name="refresh_done">Actualisation demandée</string>
+</resources>
