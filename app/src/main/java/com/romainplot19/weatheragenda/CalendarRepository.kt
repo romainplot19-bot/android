@@ -1,6 +1,5 @@
 package com.romainplot19.weatheragenda
 
-import android.content.ContentUris
 import android.content.Context
 import android.database.Cursor
 import android.provider.CalendarContract
@@ -22,8 +21,10 @@ class CalendarRepository(private val context: Context) {
         val today = LocalDate.now(zone)
         val startOfToday = today.atStartOfDay(zone).toInstant().toEpochMilli()
         val end = now + 365L * 24 * 60 * 60 * 1000
-        val uri = ContentUris.appendId(CalendarContract.Instances.CONTENT_URI, startOfToday)
-        val rangeUri = ContentUris.appendId(uri, end)
+        val rangeUri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+            .appendPath(startOfToday.toString())
+            .appendPath(end.toString())
+            .build()
         val projection = arrayOf(
             CalendarContract.Instances.TITLE,
             CalendarContract.Instances.BEGIN,
