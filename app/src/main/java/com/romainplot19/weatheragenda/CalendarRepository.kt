@@ -3,6 +3,9 @@ package com.romainplot19.weatheragenda
 import android.content.Context
 import android.database.Cursor
 import android.provider.CalendarContract
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 data class CalendarEvent(
     val title: String,
@@ -49,20 +52,30 @@ class CalendarRepository(private val context: Context) {
             CalendarContract.Events.DTEND,
             CalendarContract.Events.ALL_DAY
         )
-        val selection = "${CalendarContract.Events.CALENDAR_ID}=? AND (${CalendarContract.Events.DTEND}>=? OR ${CalendarContract.Events.DTEND} IS NULL)"
+        val selection = "${CalendarContract.Events.CALENDAR_ID}=?"
         val cursor = resolver.query(
             CalendarContract.Events.CONTENT_URI,
             projection,
             selection,
-            arrayOf(calendarId.toString(), now.toString()),
+            arrayOf(calendarId.toString()),
             "${CalendarContract.Events.DTSTART} ASC"
         ) ?: return null
         try {
+            val today = LocalDate.now()
             val upcoming = mutableListOf<CalendarEvent>()
             while (cursor.moveToNext()) {
                 val event = cursor.toCalendarEvent() ?: continue
-                val end = event.endEpochMillis ?: event.startEpochMillis
-                if (end >= now) {
+                val include = if (event.allDay) {
+                    val endDate = event.endEpochMillis?.let {
+                        Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
+                    } ?: Instant.ofEpochMilli(event.startEpochMillis)
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDate()
+                    !endDate.isBefore(today)
+                } else {
+                    (event.endEpochMillis ?: event.startEpochMillis) >= now
+                }
+                if (include) {
                     upcoming += event
                 }
             }
