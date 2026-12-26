@@ -33,6 +33,17 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.save_city_button).setOnClickListener { saveCity() }
         findViewById<Button>(R.id.location_button).setOnClickListener { useLocation() }
         findViewById<Button>(R.id.calendar_button).setOnClickListener { connectCalendar() }
+        findViewById<Button>(R.id.diagnostic_button).setOnClickListener {
+            statusText.text = "Lecture du diagnostic…"
+            Thread {
+                try {
+                    val diagnostic = CalendarRepository(this).diagnostic()
+                    runOnUiThread { statusText.text = diagnostic }
+                } catch (exception: Exception) {
+                    runOnUiThread { statusText.text = "Diagnostic impossible : ${exception.message}" }
+                }
+            }.start()
+        }
 
         updateStatus()
         WidgetUpdateWorker.enqueue(this)

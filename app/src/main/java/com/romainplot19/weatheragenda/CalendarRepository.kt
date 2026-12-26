@@ -64,6 +64,61 @@ class CalendarRepository(private val context: Context) {
         }
     }
 
+    fun diagnostic(): String {
+        val resolver = context.contentResolver
+        val calendars = mutableListOf<String>()
+        resolver.query(
+            CalendarContract.Calendars.CONTENT_URI,
+            arrayOf(
+                CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
+                CalendarContract.Calendars.ACCOUNT_NAME,
+                CalendarContract.Calendars.VISIBLE,
+                CalendarContract.Calendars.SYNC_EVENTS
+            ),
+            null,
+            null,
+            null
+        )?.use { cursor ->
+            val nameIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.CALENDAR_DISPLAY_NAME)
+            val accountIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.ACCOUNT_NAME)
+            val visibleIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.VISIBLE)
+            val syncIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.SYNC_EVENTS)
+            while (cursor.moveToNext()) {
+                val name = cursor.getString(nameIndex) ?: "?"
+                val account = cursor.getString(accountIndex) ?: "?"
+                calendars += "$name ($account, visible=${cursor.getInt(visibleIndex)}, sync=${cursor.getInt(syncIndex)})"
+            }
+        }
+        val zone = ZoneId.systemDefault()
+        val now = System.currentTimeMillis()
+        val start = LocalDate.now(zone).minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = now + 30L * 24 * 60 * 60 * 1000
+        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+            .appendPath(start.toString())
+            .appendPath(end.toString())
+            .build()
+        val events = mutableListOf<String>()
+        resolver.query(
+            uri,
+            arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN),
+            null,
+            null,
+            "${CalendarContract.Instances.BEGIN} ASC"
+        )?.use { cursor ->
+            val titleIndex = cursor.getColumnIndexOrThrow(CalendarContract.Instances.TITLE)
+            val beginIndex = cursor.getColumnIndexOrThrow(CalendarContract.Instances.BEGIN)
+            var count = 0
+            while (cursor.moveToNext() && count < 10) {
+                val title = cursor.getString(titleIndex) ?: "Sans titre"
+                val begin = cursor.getLong(beginIndex)
+                val date = Instant.ofEpochMilli(begin).atZone(zone).toLocalDate()
+                events += "$title ($date)"
+                count++
+            }
+        }
+        return "Calendriers : ${calendars.joinToString(" | ")}\nÉvénements : ${events.joinToString(" | ")}"
+    }
+
     private fun Cursor.toCalendarEvent(): CalendarEvent? {
         val titleIndex = getColumnIndex(CalendarContract.Instances.TITLE)
         val startIndex = getColumnIndex(CalendarContract.Instances.BEGIN)
