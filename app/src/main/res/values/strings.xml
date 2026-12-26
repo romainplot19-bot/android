@@ -8,6 +8,7 @@
     <string name="use_location">Utiliser ma position</string>
     <string name="connect_calendar">Connecter Google Agenda</string>
     <string name="diagnostic_calendar">Diagnostic agenda</string>
+    <string name="repair_calendar">Réparer la synchro</string>
     <string name="setup_instructions">Choisissez une ville ou votre position, puis connectez votre compte Google. Le widget se met à jour automatiquement.</string>
     <string name="next_event">Prochain événement</string>
     <string name="configure_widget">Configurer le widget</string>

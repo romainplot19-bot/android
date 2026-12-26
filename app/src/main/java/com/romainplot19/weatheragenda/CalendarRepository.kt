@@ -1,5 +1,6 @@
 package com.romainplot19.weatheragenda
 
+import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.provider.CalendarContract
@@ -62,6 +63,51 @@ class CalendarRepository(private val context: Context) {
         } finally {
             cursor.close()
         }
+    }
+
+    fun repairSync(): Int {
+        val resolver = context.contentResolver
+        val ids = mutableListOf<Long>()
+        resolver.query(
+            CalendarContract.Calendars.CONTENT_URI,
+            arrayOf(
+                CalendarContract.Calendars._ID,
+                CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
+                CalendarContract.Calendars.ACCOUNT_NAME,
+                CalendarContract.Calendars.VISIBLE,
+                CalendarContract.Calendars.SYNC_EVENTS
+            ),
+            null,
+            null,
+            null
+        )?.use { cursor ->
+            val idIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars._ID)
+            val nameIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.CALENDAR_DISPLAY_NAME)
+            val accountIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.ACCOUNT_NAME)
+            val visibleIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.VISIBLE)
+            val syncIndex = cursor.getColumnIndexOrThrow(CalendarContract.Calendars.SYNC_EVENTS)
+            while (cursor.moveToNext()) {
+                val name = cursor.getString(nameIndex)
+                val account = cursor.getString(accountIndex)
+                val isPrimary = !name.isNullOrBlank() && name == account
+                val needsRepair = cursor.getInt(visibleIndex) == 0 || cursor.getInt(syncIndex) == 0
+                if (isPrimary && needsRepair) {
+                    ids += cursor.getLong(idIndex)
+                }
+            }
+        }
+        var repaired = 0
+        for (id in ids) {
+            val values = ContentValues().apply {
+                put(CalendarContract.Calendars.VISIBLE, 1)
+                put(CalendarContract.Calendars.SYNC_EVENTS, 1)
+            }
+            val uri = CalendarContract.Calendars.CONTENT_URI.buildUpon()
+                .appendPath(id.toString())
+                .build()
+            repaired += resolver.update(uri, values, null, null)
+        }
+        return repaired
     }
 
     fun diagnostic(): String {

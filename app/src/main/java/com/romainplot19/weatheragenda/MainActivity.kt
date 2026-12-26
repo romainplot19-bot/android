@@ -33,6 +33,7 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.save_city_button).setOnClickListener { saveCity() }
         findViewById<Button>(R.id.location_button).setOnClickListener { useLocation() }
         findViewById<Button>(R.id.calendar_button).setOnClickListener { connectCalendar() }
+        findViewById<Button>(R.id.repair_calendar_button).setOnClickListener { repairCalendarSync() }
         findViewById<Button>(R.id.diagnostic_button).setOnClickListener {
             statusText.text = "Lecture du diagnostic…"
             Thread {
@@ -143,6 +144,40 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    private fun repairCalendarSync() {
+        if (!hasWriteCalendarPermission()) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.WRITE_CALENDAR),
+                REQUEST_WRITE_CALENDAR_PERMISSION
+            )
+            return
+        }
+        statusText.text = "Réparation de la synchro…"
+        Thread {
+            try {
+                val repaired = CalendarRepository(this).repairSync()
+                runOnUiThread {
+                    statusText.text = if (repaired > 0) {
+                        "Synchro réactivée pour $repaired calendrier. Ouvrez Google Agenda, laissez synchroniser, puis refaites le diagnostic."
+                    } else {
+                        "Aucun calendrier principal à réparer"
+                    }
+                    WidgetUpdateWorker.enqueue(this@MainActivity)
+                }
+            } catch (exception: Exception) {
+                runOnUiThread { statusText.text = "Réparation impossible : ${exception.message}" }
+            }
+        }.start()
+    }
+
+    private fun hasWriteCalendarPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.WRITE_CALENDAR
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
     private fun hasLocationPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
             this,
@@ -190,6 +225,13 @@ class MainActivity : Activity() {
                     statusText.text = "Autorisation du calendrier refusée"
                 }
             }
+            REQUEST_WRITE_CALENDAR_PERMISSION -> {
+                if (granted) {
+                    repairCalendarSync()
+                } else {
+                    statusText.text = "Autorisation d’écriture calendrier refusée"
+                }
+            }
         }
     }
 
@@ -197,5 +239,6 @@ class MainActivity : Activity() {
         const val TAG = "MainActivity"
         const val REQUEST_LOCATION_PERMISSION = 1001
         const val REQUEST_CALENDAR_PERMISSION = 1002
+        const val REQUEST_WRITE_CALENDAR_PERMISSION = 1003
     }
 }
