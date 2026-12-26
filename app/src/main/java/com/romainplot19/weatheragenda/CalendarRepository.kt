@@ -42,16 +42,17 @@ class CalendarRepository(private val context: Context) {
             val upcoming = mutableListOf<CalendarEvent>()
             while (cursor.moveToNext()) {
                 val event = cursor.toCalendarEvent() ?: continue
+                val startDate = Instant.ofEpochMilli(event.startEpochMillis)
+                    .atZone(zone)
+                    .toLocalDate()
                 val include = if (event.allDay) {
-                    val startDate = Instant.ofEpochMilli(event.startEpochMillis)
-                        .atZone(zone)
-                        .toLocalDate()
                     val endDate = event.endEpochMillis?.let {
                         Instant.ofEpochMilli(it).atZone(zone).toLocalDate()
                     } ?: startDate
                     !startDate.isBefore(today) || endDate.isAfter(today)
                 } else {
-                    (event.endEpochMillis ?: event.startEpochMillis) >= now
+                    !startDate.isBefore(today) ||
+                        (event.endEpochMillis ?: event.startEpochMillis) >= now
                 }
                 if (include) {
                     upcoming += event
