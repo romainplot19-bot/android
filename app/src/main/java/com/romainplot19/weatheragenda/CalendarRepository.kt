@@ -22,12 +22,11 @@ class CalendarRepository(private val context: Context) {
     private fun queryCalendarIds(): List<Long> {
         val resolver = context.contentResolver
         val projection = arrayOf(CalendarContract.Calendars._ID)
-        val selection = "${CalendarContract.Calendars.ACCOUNT_TYPE}=? AND ${CalendarContract.Calendars.VISIBLE}=1 AND ${CalendarContract.Calendars.SYNC_EVENTS}=1"
         val cursor = resolver.query(
             CalendarContract.Calendars.CONTENT_URI,
             projection,
-            selection,
-            arrayOf("com.google"),
+            null,
+            null,
             null
         ) ?: return emptyList()
         try {

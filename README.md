@@ -6,7 +6,7 @@ Application Android native en Kotlin qui remplace le widget Google par un widget
 
 - Météo actuelle avec température, description et icône.
 - Ville recherchée manuellement ou position GPS automatique.
-- Prochain événement parmi les calendriers Google synchronisés sur le téléphone.
+- Prochain événement parmi les calendriers synchronisés sur le téléphone, y compris ceux de votre compte Google.
 - Fond sombre, texte clair et widget redimensionnable.
 - Icône actualiser pour forcer la mise à jour de la météo et de l’événement.
 - Roue dentée du widget pour ouvrir la configuration.
@@ -47,7 +47,7 @@ Installez cet APK sur votre téléphone en autorisant l’installation depuis la
 2. Touchez **Connecter Google Agenda** et acceptez l’accès au calendrier.
 3. Ajoutez le widget **Météo et agenda** depuis l’écran d’accueil du téléphone.
 
-L’application ne se connecte pas directement à l’API Google Calendar. Elle lit les événements des calendriers Google synchronisés avec le téléphone, ce qui évite toute configuration Google Cloud ou OAuth. Si vos événements n’apparaissent pas, ouvrez les réglages du compte Google sur le téléphone et activez la synchronisation du calendrier.
+L’application ne se connecte pas directement à l’API Google Calendar. Elle lit les événements des calendriers synchronisés avec le téléphone, y compris ceux de votre compte Google, ce qui évite toute configuration Google Cloud ou OAuth. Si vos événements n’apparaissent pas, ouvrez les réglages du compte Google sur le téléphone et activez la synchronisation du calendrier.
 
 Pour remplacer l’ancien widget Google, supprimez d’abord celui-ci, puis ajoutez **Météo et agenda** depuis la liste des widgets.
 
