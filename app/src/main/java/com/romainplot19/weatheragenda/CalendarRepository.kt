@@ -1,5 +1,6 @@
 package com.romainplot19.weatheragenda
 
+import android.content.ContentUris
 import android.content.Context
 import android.database.Cursor
 import android.provider.CalendarContract
@@ -17,56 +18,30 @@ data class CalendarEvent(
 class CalendarRepository(private val context: Context) {
     fun nextEvent(): CalendarEvent? {
         val now = System.currentTimeMillis()
-        return queryCalendarIds()
-            .mapNotNull { calendarId -> queryNextEvent(calendarId, now) }
-            .minByOrNull { it.startEpochMillis }
-    }
-
-    private fun queryCalendarIds(): List<Long> {
-        val resolver = context.contentResolver
-        val projection = arrayOf(CalendarContract.Calendars._ID)
-        val cursor = resolver.query(
-            CalendarContract.Calendars.CONTENT_URI,
-            projection,
-            null,
-            null,
-            null
-        ) ?: return emptyList()
-        try {
-            val idColumn = cursor.getColumnIndexOrThrow(CalendarContract.Calendars._ID)
-            val ids = mutableListOf<Long>()
-            while (cursor.moveToNext()) {
-                ids += cursor.getLong(idColumn)
-            }
-            return ids
-        } finally {
-            cursor.close()
-        }
-    }
-
-    private fun queryNextEvent(calendarId: Long, now: Long): CalendarEvent? {
-        val resolver = context.contentResolver
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val startOfToday = today.atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = now + 365L * 24 * 60 * 60 * 1000
+        val uri = ContentUris.appendId(CalendarContract.Instances.CONTENT_URI, startOfToday)
+        val rangeUri = ContentUris.appendId(uri, end)
         val projection = arrayOf(
-            CalendarContract.Events.TITLE,
-            CalendarContract.Events.DTSTART,
-            CalendarContract.Events.DTEND,
-            CalendarContract.Events.ALL_DAY
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END,
+            CalendarContract.Instances.ALL_DAY
         )
-        val selection = "${CalendarContract.Events.CALENDAR_ID}=?"
-        val cursor = resolver.query(
-            CalendarContract.Events.CONTENT_URI,
+        val cursor = context.contentResolver.query(
+            rangeUri,
             projection,
-            selection,
-            arrayOf(calendarId.toString()),
-            "${CalendarContract.Events.DTSTART} ASC"
+            null,
+            null,
+            "${CalendarContract.Instances.BEGIN} ASC"
         ) ?: return null
         try {
-            val today = LocalDate.now()
             val upcoming = mutableListOf<CalendarEvent>()
             while (cursor.moveToNext()) {
                 val event = cursor.toCalendarEvent() ?: continue
                 val include = if (event.allDay) {
-                    val zone = ZoneId.systemDefault()
                     val startDate = Instant.ofEpochMilli(event.startEpochMillis)
                         .atZone(zone)
                         .toLocalDate()
@@ -88,20 +63,20 @@ class CalendarRepository(private val context: Context) {
     }
 
     private fun Cursor.toCalendarEvent(): CalendarEvent? {
-        val titleIndex = getColumnIndex(CalendarContract.Events.TITLE)
-        val startIndex = getColumnIndex(CalendarContract.Events.DTSTART)
+        val titleIndex = getColumnIndex(CalendarContract.Instances.TITLE)
+        val startIndex = getColumnIndex(CalendarContract.Instances.BEGIN)
         if (titleIndex < 0 || startIndex < 0 || isNull(startIndex)) {
             return null
         }
         val title = getString(titleIndex)?.ifBlank { "Sans titre" } ?: "Sans titre"
         val start = getLong(startIndex)
-        val endIndex = getColumnIndex(CalendarContract.Events.DTEND)
+        val endIndex = getColumnIndex(CalendarContract.Instances.END)
         val end = if (endIndex >= 0 && !isNull(endIndex)) {
             getLong(endIndex).takeIf { it > 0 }
         } else {
             null
         }
-        val allDayIndex = getColumnIndex(CalendarContract.Events.ALL_DAY)
+        val allDayIndex = getColumnIndex(CalendarContract.Instances.ALL_DAY)
         val allDay = allDayIndex >= 0 && getInt(allDayIndex) == 1
         return CalendarEvent(
             title = title,
