@@ -49,7 +49,7 @@ class CalendarRepository(private val context: Context) {
             CalendarContract.Events.DTEND,
             CalendarContract.Events.ALL_DAY
         )
-        val selection = "${CalendarContract.Events.CALENDAR_ID}=? AND ${CalendarContract.Events.DTEND}>=?"
+        val selection = "${CalendarContract.Events.CALENDAR_ID}=? AND (${CalendarContract.Events.DTEND}>=? OR ${CalendarContract.Events.DTEND} IS NULL)"
         val cursor = resolver.query(
             CalendarContract.Events.CONTENT_URI,
             projection,
@@ -58,10 +58,15 @@ class CalendarRepository(private val context: Context) {
             "${CalendarContract.Events.DTSTART} ASC"
         ) ?: return null
         try {
-            if (!cursor.moveToFirst()) {
-                return null
+            val upcoming = mutableListOf<CalendarEvent>()
+            while (cursor.moveToNext()) {
+                val event = cursor.toCalendarEvent() ?: continue
+                val end = event.endEpochMillis ?: event.startEpochMillis
+                if (end >= now) {
+                    upcoming += event
+                }
             }
-            return cursor.toCalendarEvent()
+            return upcoming.minByOrNull { it.startEpochMillis }
         } finally {
             cursor.close()
         }
@@ -76,7 +81,11 @@ class CalendarRepository(private val context: Context) {
         val title = getString(titleIndex)?.ifBlank { "Sans titre" } ?: "Sans titre"
         val start = getLong(startIndex)
         val endIndex = getColumnIndex(CalendarContract.Events.DTEND)
-        val end = if (endIndex >= 0 && !isNull(endIndex)) getLong(endIndex) else null
+        val end = if (endIndex >= 0 && !isNull(endIndex)) {
+            getLong(endIndex).takeIf { it > 0 }
+        } else {
+            null
+        }
         val allDayIndex = getColumnIndex(CalendarContract.Events.ALL_DAY)
         val allDay = allDayIndex >= 0 && getInt(allDayIndex) == 1
         return CalendarEvent(
