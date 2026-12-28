@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Indices marché</string>
+    <string name="widget_label">Indices marché</string>
+    <string name="widget_description">Évolution du CAC 40, du MSCI World et du FTSE 100</string>
+    <string name="index_cac40">CAC 40</string>
+    <string name="index_msci_world">MSCI World</string>
+    <string name="index_ftse100">FTSE 100</string>
+    <string name="widget_loading">Chargement des données…</string>
+    <string name="widget_updated">Actualisé à %1$s</string>
+    <string name="widget_partial">Mise à jour partielle · %1$s</string>
+    <string name="widget_offline">Hors ligne · cache de %1$s</string>
+    <string name="widget_cached">Cache de %1$s</string>
+    <string name="widget_unavailable">Données indisponibles</string>
+    <string name="widget_unavailable_value">Indisponible</string>
+    <string name="widget_chart_description">Graphique d’évolution sur un mois</string>
+</resources>
