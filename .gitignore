@@ -8,3 +8,15 @@
 .externalNativeBuild/
 .cxx/
 build/
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ll]ogs/
+[Mm]emoryCaptures/
+*.csproj
+*.sln
+*.unityproj
+*.apk
+*.aab
