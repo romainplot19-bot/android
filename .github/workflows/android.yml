@@ -26,5 +26,11 @@ jobs:
           cache: gradle
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          log-accepted-android-sdk-licenses: false
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;34.0.0
       - name: Run tests, build and lint
         run: ./gradlew testDebugUnitTest assembleDebug lintDebug
