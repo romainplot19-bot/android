@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">System Widget</string>
-    <string name="widget_label">RAM et stockage</string>
-    <string name="widget_description">Affiche la RAM et le stockage interne disponibles.</string>
+    <string name="widget_label">RAM, stockage et IP</string>
+    <string name="widget_description">Affiche la RAM, le stockage interne et les adresses IP.</string>
     <string name="widget_title">Système</string>
     <string name="refresh_description">Actualiser les valeurs</string>
     <string name="ram_label">RAM disponible</string>
     <string name="storage_label">Stockage disponible</string>
+    <string name="local_ip_label">IP locale</string>
+    <string name="public_ip_label">IP publique</string>
+    <string name="unavailable">Indisponible</string>
 </resources>
