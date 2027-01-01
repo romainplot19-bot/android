@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="water_primary">#01697C</color>
+    <color name="water_accent">#0288D1</color>
+    <color name="water_widget_background">#E1F5FE</color>
+    <color name="water_widget_stroke">#81D4FA</color>
+    <color name="water_text">#003944</color>
+</resources>

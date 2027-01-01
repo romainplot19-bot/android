@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Water" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/water_accent</item>
+        <item name="android:navigationBarColor">@color/water_primary</item>
+        <item name="android:statusBarColor">@color/water_primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
