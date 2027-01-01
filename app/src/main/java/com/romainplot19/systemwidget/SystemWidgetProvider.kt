@@ -1,9 +1,11 @@
 package com.romainplot19.systemwidget
 
 import android.app.ActivityManager
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.content.Intent
 import android.os.Environment
 import android.os.StatFs
 import android.widget.RemoteViews
@@ -22,8 +24,28 @@ class SystemWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.system_widget)
             views.setTextViewText(R.id.ram_value, formatBytes(availableRam))
             views.setTextViewText(R.id.storage_value, formatBytes(availableStorage))
+            views.setOnClickPendingIntent(
+                R.id.refresh_button,
+                createRefreshPendingIntent(context, appWidgetId)
+            )
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
+    }
+
+    private fun createRefreshPendingIntent(
+        context: Context,
+        appWidgetId: Int
+    ): PendingIntent {
+        val intent = Intent(context, SystemWidgetProvider::class.java).apply {
+            action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(appWidgetId))
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            appWidgetId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     private fun getAvailableRam(context: Context): Long {
