@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Eau Veolia</string>
+    <string name="widget_title">Consommation d’eau</string>
+    <string name="widget_value_empty">—</string>
+    <string name="widget_waiting">En attente d’une mesure</string>
+    <string name="widget_updated">Mis à jour : %1$s</string>
+    <string name="main_title">Consommation d’eau Veolia</string>
+    <string name="current_consumption">Dernière mesure : %1$s</string>
+    <string name="no_consumption">Aucune mesure reçue</string>
+    <string name="deep_link_label">Lien profond du shortcut HTTP Request Shortcuts</string>
+    <string name="deep_link_hint">http-shortcuts://…</string>
+    <string name="save">Enregistrer</string>
+    <string name="refresh">Actualiser via HTTP Shortcuts</string>
+    <string name="deep_link_saved">Lien profond enregistré</string>
+    <string name="deep_link_required">Ajoutez le lien profond du shortcut</string>
+    <string name="http_shortcuts_not_found">HTTP Request Shortcuts est introuvable</string>
+</resources>
