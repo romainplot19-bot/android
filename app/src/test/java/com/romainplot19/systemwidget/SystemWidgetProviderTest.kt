@@ -27,4 +27,10 @@ class SystemWidgetProviderTest {
         assertEquals("1.0 Ko", formatBytes(1024L))
         assertEquals("1.5 Go", formatBytes(1_610_612_736L))
     }
+
+    @Test
+    fun formatTemperatureUsesCelsius() {
+        assertEquals("45.0 °C", formatTemperature(45.0f))
+        assertEquals("52.5 °C", formatTemperature(52.5f))
+    }
 }

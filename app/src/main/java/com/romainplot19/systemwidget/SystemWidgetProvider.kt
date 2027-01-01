@@ -11,6 +11,7 @@ import android.os.Environment
 import android.os.StatFs
 import android.util.Log
 import android.widget.RemoteViews
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.Inet4Address
 import java.net.NetworkInterface
@@ -51,6 +52,8 @@ class SystemWidgetProvider : AppWidgetProvider() {
     ) {
         val availableRam = formatBytes(getAvailableRam(context))
         val availableStorage = formatBytes(getAvailableStorage())
+        val cpuTemperature = getCpuTemperature()?.let(::formatTemperature)
+            ?: context.getString(R.string.unavailable)
         val localIp = getLocalIpAddress() ?: context.getString(R.string.unavailable)
         val publicIp = getPublicIpAddress() ?: context.getString(R.string.unavailable)
 
@@ -58,6 +61,7 @@ class SystemWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.system_widget)
             views.setTextViewText(R.id.ram_value, availableRam)
             views.setTextViewText(R.id.storage_value, availableStorage)
+            views.setTextViewText(R.id.cpu_temperature_value, cpuTemperature)
             views.setTextViewText(R.id.local_ip_value, localIp)
             views.setTextViewText(R.id.public_ip_value, publicIp)
             views.setOnClickPendingIntent(
@@ -95,6 +99,42 @@ class SystemWidgetProvider : AppWidgetProvider() {
     private fun getAvailableStorage(): Long {
         val statFs = StatFs(Environment.getDataDirectory().absolutePath)
         return statFs.availableBytes
+    }
+
+    private fun getCpuTemperature(): Float? {
+        val zones = File("/sys/class/thermal").listFiles()
+            ?.filter { it.name.startsWith("thermal_zone") }
+            ?.sortedBy { it.name }
+            .orEmpty()
+
+        for (zone in zones) {
+            val type = File(zone, "type").readTextIfExists()?.lowercase().orEmpty()
+            if (!type.contains("cpu") && !type.contains("soc") &&
+                !type.contains("core") && !type.contains("package") &&
+                !type.contains("die")
+            ) {
+                continue
+            }
+
+            val rawTemperature = File(zone, "temp").readTextIfExists()?.toFloatOrNull()
+                ?: continue
+            val celsius = if (rawTemperature > 1000.0f) {
+                rawTemperature / 1000.0f
+            } else {
+                rawTemperature
+            }
+            if (celsius in 1.0f..150.0f) return celsius
+        }
+
+        return null
+    }
+
+    private fun File.readTextIfExists(): String? {
+        return try {
+            if (isFile) readText().trim() else null
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun getLocalIpAddress(): String? {
@@ -184,4 +224,8 @@ internal fun formatBytes(bytes: Long): String {
     }
 
     return "$formattedValue ${units[unitIndex]}"
+}
+
+internal fun formatTemperature(celsius: Float): String {
+    return String.format(Locale.getDefault(), "%.1f °C", celsius.toDouble())
 }
