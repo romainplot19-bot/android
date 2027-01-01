@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Linky Widget</string>
+    <string name="widget_name">Consommation 30 min</string>
+    <string name="widget_description">Affiche la dernière moyenne de puissance consommée sur 30 minutes via Conso API.</string>
+    <string name="activity_title">Configuration Conso API</string>
+    <string name="field_prm">PRM (14 chiffres)</string>
+    <string name="field_token">Token Conso API</string>
+    <string name="token_keep_hint">Laisser vide pour conserver le token</string>
+    <string name="save">Enregistrer la configuration</string>
+    <string name="clear">Effacer la configuration</string>
+    <string name="refresh">Actualiser</string>
+    <string name="power_unconfigured">Configurez votre PRM et votre token</string>
+    <string name="power_loading">Actualisation…</string>
+    <string name="power_error">Impossible de récupérer la consommation</string>
+    <string name="power_status">Puissance moyenne sur 30 min\nMesure du : %1$s</string>
+    <string name="configuration_saved">Configuration enregistrée</string>
+    <string name="configuration_cleared">Configuration effacée</string>
+    <string name="credentials_required">Renseignez un PRM valide et votre token</string>
+    <string name="widget_title">Consommation 30 min</string>
+    <string name="widget_refresh">Actualiser</string>
+</resources>
