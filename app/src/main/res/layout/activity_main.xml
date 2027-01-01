@@ -19,50 +19,31 @@
             android:textStyle="bold" />
 
         <EditText
-            android:importantForAutofill="no"
-            android:id="@+id/email_input"
+            android:id="@+id/prm_input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:hint="@string/field_email"
-            android:inputType="textEmailAddress"
+            android:hint="@string/field_prm"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="14"
             android:maxLines="1" />
 
         <EditText
-            android:importantForAutofill="no"
-            android:id="@+id/password_input"
+            android:id="@+id/token_input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="@string/field_password"
+            android:hint="@string/field_token"
+            android:importantForAutofill="no"
             android:inputType="textPassword"
             android:maxLines="1" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/password_keep_hint"
+            android:text="@string/token_keep_hint"
             android:textSize="12sp" />
-
-        <EditText
-            android:importantForAutofill="no"
-            android:id="@+id/user_id_input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/field_user_id"
-            android:inputType="text"
-            android:maxLines="1" />
-
-        <EditText
-            android:importantForAutofill="no"
-            android:id="@+id/account_id_input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/field_account_id"
-            android:inputType="text"
-            android:maxLines="1" />
 
         <Button
             android:id="@+id/save_button"
@@ -92,7 +73,7 @@
             android:layout_marginTop="24dp"
             android:gravity="center"
             android:text="@string/power_unconfigured"
-            android:textColor="@color/atome_green"
+            android:textColor="@color/linky_green"
             android:textSize="28sp"
             android:textStyle="bold" />
 

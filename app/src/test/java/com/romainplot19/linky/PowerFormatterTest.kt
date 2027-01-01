@@ -1,4 +1,4 @@
-package com.romainplot19.atome
+package com.romainplot19.linky
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

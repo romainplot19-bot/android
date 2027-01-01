@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AtomeWidget"
+rootProject.name = "LinkyWidget"
 include(":app")

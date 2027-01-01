@@ -1,4 +1,4 @@
-package com.romainplot19.atome
+package com.romainplot19.linky
 
 import java.util.Locale
 

@@ -1,38 +1,35 @@
-# Atome Widget
+# Linky Widget
 
-Application Android qui affiche la puissance instantanée d’un compteur Linky via le service TotalEnergies Conso Live.
+Application Android qui affiche la dernière puissance moyenne consommée sur un pas de 30 minutes via [Conso API](https://conso.boris.sh/documentation/).
 
 ## Fonctionnalités
 
-- Widget de puissance instantanée sur l’écran d’accueil.
+- Widget de consommation sur l’écran d’accueil.
+- Affichage de la dernière moyenne de puissance sur 30 minutes et de son horodatage.
 - Actualisation manuelle depuis le widget ou l’application.
-- Rafraîchissement périodique toutes les 15 minutes lorsque le réseau est disponible.
-- Identifiants chiffrés dans le Keystore Android via EncryptedSharedPreferences.
-- Affichage de la puissance souscrite et de l’état de connexion de la clé Atome.
+- Rafraîchissement automatique quotidien vers 9 h, les données Enedis étant disponibles à J+1.
+- Token Conso API chiffré dans le Keystore Android via EncryptedSharedPreferences.
 
 ## Configuration
 
-1. Installer l’application sur un appareil Android 6.0 ou supérieur.
-2. Ouvrir l’application et saisir votre e-mail TotalEnergies, votre mot de passe, votre `user_id` et votre référence client `account_id`.
-3. Enregistrer la configuration puis actualiser.
-4. Ajouter le widget « Puissance instantanée » depuis les widgets de l’écran d’accueil.
-
-Le `user_id` et le `account_id` sont ceux utilisés par l’intégration KeyAtome. Leur récupération peut demander des étapes supplémentaires décrites dans le README de ce projet.
+1. Dans votre compte Enedis, activez « Enregistrement de la consommation horaire » et « Collecte de ma consommation horaire ».
+2. Créez un token personnel sur [Conso API](https://conso.boris.sh/).
+3. Installez l’application sur un appareil Android 6.0 ou supérieur.
+4. Saisissez votre PRM à 14 chiffres et votre token Conso API.
+5. Enregistrez la configuration puis actualisez.
+6. Ajoutez le widget « Consommation 30 min » depuis les widgets de l’écran d’accueil.
 
 ## Attention
 
-L’API Atome utilisée ici est non documentée et non officielle. Elle peut changer ou cesser de fonctionner sans préavis. Les identifiants sont nécessaires uniquement sur votre appareil et ne sont pas transmis à un serveur tiers par cette application.
-
-Le service temps réel nécessite une [clé Conso Live](https://www.totalenergies.fr/particuliers/nos-services/mieux-consommer/consolive) branchée sur le compteur Linky.
+Conso API est un service tiers open-source qui fait office d’intermédiaire entre votre compte Enedis et l’API Enedis. Les données ne sont pas temps réel : elles sont généralement disponibles le lendemain. Le token est stocké chiffré sur votre appareil et transmis uniquement à Conso API pour authentifier vos requêtes.
 
 ## Compilation
 
 ```bash
-./gradlew testDebugUnitTest assembleDebug
+./gradlew testDebugUnitTest assembleDebug lintDebug
 ```
 
 ## Sources
 
-- [TotalEnergies Conso Live](https://www.totalenergies.fr/particuliers/nos-services/mieux-consommer/consolive)
-- [KeyAtome](https://github.com/jugla/keyatome)
-- [pyKeyAtome](https://github.com/jugla/pyKeyAtome)
+- [Conso API](https://conso.boris.sh/documentation/)
+- [Accéder aux données fournies par Enedis](https://www.enedis.fr/acceder-aux-donnees-fournies-par-enedis)

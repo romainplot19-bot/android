@@ -2,5 +2,5 @@
 <full-backup-content>
     <exclude
         domain="sharedpref"
-        path="atome_credentials.xml" />
+        path="conso_credentials.xml" />
 </full-backup-content>

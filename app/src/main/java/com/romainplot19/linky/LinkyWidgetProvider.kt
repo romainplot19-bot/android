@@ -1,4 +1,4 @@
-package com.romainplot19.atome
+package com.romainplot19.linky
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -7,33 +7,33 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import java.text.DateFormat
-import java.util.Date
+import java.time.format.DateTimeFormatter
 
-class PowerWidgetProvider : AppWidgetProvider() {
+class LinkyWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        AtomeRefreshWorker.schedule(context)
+        ConsoRefreshWorker.schedule(context)
         updateAll(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_REFRESH) {
-            AtomeRefreshWorker.refreshNow(context)
+            ConsoRefreshWorker.refreshNow(context)
         }
     }
 
     companion object {
-        const val ACTION_REFRESH = "com.romainplot19.atome.action.REFRESH"
+        const val ACTION_REFRESH = "com.romainplot19.linky.action.REFRESH"
+        private val DISPLAY_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val widgetIds = manager.getAppWidgetIds(
-                ComponentName(context, PowerWidgetProvider::class.java)
+                ComponentName(context, LinkyWidgetProvider::class.java)
             )
             if (widgetIds.isEmpty()) return
             val stateStore = WidgetStateStore(context)
@@ -56,7 +56,7 @@ class PowerWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_root, openPendingIntent)
-            val refreshIntent = Intent(context, PowerWidgetProvider::class.java)
+            val refreshIntent = Intent(context, LinkyWidgetProvider::class.java)
                 .setAction(ACTION_REFRESH)
             val refreshPendingIntent = PendingIntent.getBroadcast(
                 context,
@@ -89,7 +89,7 @@ class PowerWidgetProvider : AppWidgetProvider() {
                         )
                         views.setTextViewText(R.id.widget_status, "")
                     } else {
-                        showReading(views, context, stateStore, reading)
+                        showReading(views, context, reading)
                     }
                 }
             }
@@ -99,41 +99,17 @@ class PowerWidgetProvider : AppWidgetProvider() {
         private fun showReading(
             views: RemoteViews,
             context: Context,
-            stateStore: WidgetStateStore,
-            reading: AtomeLiveReading
+            reading: ConsoPowerPoint
         ) {
             views.setTextViewText(
                 R.id.widget_power,
-                PowerFormatter.formatWatts(reading.powerWatts)
+                PowerFormatter.formatWatts(reading.averagePowerWatts)
             )
-            val status = StringBuilder()
-            status.append(
-                if (reading.isConnected) {
-                    context.getString(R.string.power_connected)
-                } else {
-                    context.getString(R.string.power_disconnected)
-                }
+            val status = context.getString(
+                R.string.power_status,
+                reading.timestamp.format(DISPLAY_FORMAT)
             )
-            reading.subscribedPowerWatts?.let {
-                status.append('\n')
-                status.append(
-                    context.getString(
-                        R.string.power_subscribed,
-                        PowerFormatter.formatWatts(it)
-                    )
-                )
-            }
-            val timestamp = stateStore.loadTimestamp()
-            if (timestamp > 0) {
-                status.append('\n')
-                status.append(
-                    context.getString(
-                        R.string.last_updated,
-                        DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(timestamp))
-                    )
-                )
-            }
-            views.setTextViewText(R.id.widget_status, status.toString())
+            views.setTextViewText(R.id.widget_status, status)
         }
     }
 }
