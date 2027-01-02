@@ -12,6 +12,7 @@ import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiInfo
+import android.location.LocationManager
 import android.net.wifi.WifiManager
 import android.os.BatteryManager
 import android.os.Build
@@ -164,12 +165,28 @@ class SystemWidgetProvider : AppWidgetProvider() {
 
     private fun hasLocationPermission(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return true
-        return context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
+        if (!isLocationEnabled(context)) return false
+        val foregroundGranted = context.checkSelfPermission(
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val backgroundGranted = context.checkSelfPermission(
+            Manifest.permission.ACCESS_BACKGROUND_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        return foregroundGranted && backgroundGranted
+    }
+
+    private fun isLocationEnabled(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return true
+        val locationManager =
+            context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        return locationManager.isLocationEnabled
     }
 
     @Suppress("DEPRECATION")
     private fun getWifiName(context: Context, capabilities: NetworkCapabilities): String {
+        if (!isLocationEnabled(context)) {
+            return context.getString(R.string.location_required)
+        }
         if (!hasLocationPermission(context)) {
             return context.getString(R.string.wifi_permission_required)
         }
