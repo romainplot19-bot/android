@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">System Widget</string>
+    <string name="widget_label">Système complet</string>
+    <string name="widget_description">Affiche la RAM, le stockage, la batterie, la température CPU, le réseau et les adresses IP.</string>
+    <string name="widget_title">Système</string>
+    <string name="refresh_description">Actualiser les valeurs</string>
+    <string name="ram_label">RAM libre</string>
+    <string name="storage_label">Stockage libre</string>
+    <string name="battery_label">Batterie</string>
+    <string name="cpu_temperature_label">Temp. CPU</string>
+    <string name="local_ip_label">IP locale</string>
+    <string name="public_ip_label">IP publique</string>
+    <string name="network_label">Réseau</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_mobile">Mobile</string>
+    <string name="network_offline">Hors ligne</string>
+    <string name="wifi_permission_required">Autoriser le Wi-Fi</string>
+    <string name="location_required">Activer la localisation</string>
+    <string name="unavailable">Indisponible</string>
+</resources>
