@@ -7,6 +7,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.BatteryManager
 import android.os.Environment
 import android.os.StatFs
 import android.util.Log
@@ -18,6 +21,7 @@ import java.net.NetworkInterface
 import java.net.URL
 import java.util.Locale
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 class SystemWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -50,20 +54,39 @@ class SystemWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        val availableRam = formatBytes(getAvailableRam(context))
-        val availableStorage = formatBytes(getAvailableStorage())
+        val memoryInfo = getMemoryInfo(context)
+        val statFs = getStorageStats()
+        val batteryLevel = getBatteryLevel(context)
         val cpuTemperature = getCpuTemperature()?.let(::formatTemperature)
             ?: context.getString(R.string.unavailable)
         val localIp = getLocalIpAddress() ?: context.getString(R.string.unavailable)
         val publicIp = getPublicIpAddress() ?: context.getString(R.string.unavailable)
+        val network = getNetworkType(context)
+        val unavailable = context.getString(R.string.unavailable)
+        val batteryText = batteryLevel?.let { "$it %" } ?: unavailable
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.system_widget)
-            views.setTextViewText(R.id.ram_value, availableRam)
-            views.setTextViewText(R.id.storage_value, availableStorage)
+            views.setTextViewText(R.id.ram_value, formatBytes(memoryInfo.availMem))
+            views.setProgressBar(
+                R.id.ram_progress,
+                100,
+                availablePercent(memoryInfo.totalMem, memoryInfo.availMem),
+                false
+            )
+            views.setTextViewText(R.id.storage_value, formatBytes(statFs.availableBytes))
+            views.setProgressBar(
+                R.id.storage_progress,
+                100,
+                availablePercent(statFs.totalBytes, statFs.availableBytes),
+                false
+            )
+            views.setTextViewText(R.id.battery_value, batteryText)
+            views.setProgressBar(R.id.battery_progress, 100, batteryLevel ?: 0, false)
             views.setTextViewText(R.id.cpu_temperature_value, cpuTemperature)
             views.setTextViewText(R.id.local_ip_value, localIp)
             views.setTextViewText(R.id.public_ip_value, publicIp)
+            views.setTextViewText(R.id.network_value, network)
             views.setOnClickPendingIntent(
                 R.id.refresh_button,
                 createRefreshPendingIntent(context, appWidgetId)
@@ -88,17 +111,40 @@ class SystemWidgetProvider : AppWidgetProvider() {
         )
     }
 
-    private fun getAvailableRam(context: Context): Long {
+    private fun getMemoryInfo(context: Context): ActivityManager.MemoryInfo {
         val activityManager =
             context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memoryInfo = ActivityManager.MemoryInfo()
         activityManager.getMemoryInfo(memoryInfo)
-        return memoryInfo.availMem
+        return memoryInfo
     }
 
-    private fun getAvailableStorage(): Long {
-        val statFs = StatFs(Environment.getDataDirectory().absolutePath)
-        return statFs.availableBytes
+    private fun getStorageStats(): StatFs {
+        return StatFs(Environment.getDataDirectory().absolutePath)
+    }
+
+    private fun getBatteryLevel(context: Context): Int? {
+        val batteryManager =
+            context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        val level = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        return level.takeIf { it in 0..100 }
+    }
+
+    private fun getNetworkType(context: Context): String {
+        val connectivityManager =
+            context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = connectivityManager.activeNetwork
+            ?: return context.getString(R.string.network_offline)
+        val capabilities = connectivityManager.getNetworkCapabilities(network)
+            ?: return context.getString(R.string.network_offline)
+
+        return when {
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ->
+                context.getString(R.string.network_wifi)
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ->
+                context.getString(R.string.network_mobile)
+            else -> context.getString(R.string.unavailable)
+        }
     }
 
     private fun getCpuTemperature(): Float? {
@@ -203,6 +249,13 @@ class SystemWidgetProvider : AppWidgetProvider() {
         private val executor = Executors.newSingleThreadExecutor()
         private const val PUBLIC_IP_URL = "https://api.ipify.org?format=text"
     }
+}
+
+internal fun availablePercent(total: Long, available: Long): Int {
+    if (total <= 0L) return 0
+    return (available.toDouble() / total.toDouble() * 100.0)
+        .roundToInt()
+        .coerceIn(0, 100)
 }
 
 internal fun formatBytes(bytes: Long): String {

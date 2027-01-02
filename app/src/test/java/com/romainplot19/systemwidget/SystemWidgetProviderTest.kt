@@ -33,4 +33,11 @@ class SystemWidgetProviderTest {
         assertEquals("45.0 °C", formatTemperature(45.0f))
         assertEquals("52.5 °C", formatTemperature(52.5f))
     }
+
+    @Test
+    fun availablePercentIsClamped() {
+        assertEquals(50, availablePercent(200L, 100L))
+        assertEquals(0, availablePercent(0L, 100L))
+        assertEquals(100, availablePercent(100L, 200L))
+    }
 }
