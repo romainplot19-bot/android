@@ -165,8 +165,6 @@ class SystemWidgetProvider : AppWidgetProvider() {
     private fun hasLocationPermission(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return true
         return context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED ||
-            context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
     }
 
@@ -176,17 +174,26 @@ class SystemWidgetProvider : AppWidgetProvider() {
             return context.getString(R.string.wifi_permission_required)
         }
 
-        val wifiInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            capabilities.getTransportInfo() as? WifiInfo
+        val transportSsid = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            runCatching {
+                (capabilities.getTransportInfo() as? WifiInfo)?.ssid
+            }.getOrNull()
         } else {
-            val wifiManager = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
-            wifiManager.connectionInfo
+            null
         }
-        val ssid = wifiInfo?.ssid?.trim('"').orEmpty()
-        return if (ssid.isBlank() || ssid == "<unknown ssid>") {
+        val transportName = transportSsid?.trim('"').orEmpty()
+        if (transportName.isNotBlank() && transportName != "<unknown ssid>") {
+            return transportName
+        }
+
+        val fallbackSsid = runCatching {
+            val wifiManager = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
+            wifiManager.connectionInfo.ssid
+        }.getOrNull()?.trim('"').orEmpty()
+        return if (fallbackSsid.isBlank() || fallbackSsid == "<unknown ssid>") {
             context.getString(R.string.network_wifi)
         } else {
-            ssid
+            fallbackSsid
         }
     }
 
