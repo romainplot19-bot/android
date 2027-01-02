@@ -1,5 +1,6 @@
 package com.romainplot19.systemwidget
 
+import android.Manifest
 import android.app.ActivityManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -7,11 +8,16 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.wifi.WifiInfo
+import android.net.wifi.WifiManager
 import android.os.BatteryManager
+import android.os.Build
 import android.os.Environment
 import android.os.StatFs
+import android.telephony.TelephonyManager
 import android.util.Log
 import android.widget.RemoteViews
 import java.io.File
@@ -61,7 +67,7 @@ class SystemWidgetProvider : AppWidgetProvider() {
             ?: context.getString(R.string.unavailable)
         val localIp = getLocalIpAddress() ?: context.getString(R.string.unavailable)
         val publicIp = getPublicIpAddress() ?: context.getString(R.string.unavailable)
-        val network = getNetworkType(context)
+        val network = getNetworkName(context)
         val unavailable = context.getString(R.string.unavailable)
         val batteryText = batteryLevel?.let { "$it %" } ?: unavailable
 
@@ -99,6 +105,15 @@ class SystemWidgetProvider : AppWidgetProvider() {
         context: Context,
         appWidgetId: Int
     ): PendingIntent {
+        if (!hasLocationPermission(context)) {
+            return PendingIntent.getActivity(
+                context,
+                appWidgetId,
+                Intent(context, LocationPermissionActivity::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
         val intent = Intent(context, SystemWidgetProvider::class.java).apply {
             action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(appWidgetId))
@@ -130,7 +145,7 @@ class SystemWidgetProvider : AppWidgetProvider() {
         return level.takeIf { it in 0..100 }
     }
 
-    private fun getNetworkType(context: Context): String {
+    private fun getNetworkName(context: Context): String {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val network = connectivityManager.activeNetwork
@@ -140,11 +155,48 @@ class SystemWidgetProvider : AppWidgetProvider() {
 
         return when {
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ->
-                context.getString(R.string.network_wifi)
+                getWifiName(context, capabilities)
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ->
-                context.getString(R.string.network_mobile)
+                getMobileNetworkName(context)
             else -> context.getString(R.string.unavailable)
         }
+    }
+
+    private fun hasLocationPermission(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return true
+        return context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED ||
+            context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+    }
+
+    @Suppress("DEPRECATION")
+    private fun getWifiName(context: Context, capabilities: NetworkCapabilities): String {
+        if (!hasLocationPermission(context)) {
+            return context.getString(R.string.wifi_permission_required)
+        }
+
+        val wifiInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            capabilities.getTransportInfo() as? WifiInfo
+        } else {
+            val wifiManager = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
+            wifiManager.connectionInfo
+        }
+        val ssid = wifiInfo?.ssid?.trim('"').orEmpty()
+        return if (ssid.isBlank() || ssid == "<unknown ssid>") {
+            context.getString(R.string.network_wifi)
+        } else {
+            ssid
+        }
+    }
+
+    private fun getMobileNetworkName(context: Context): String {
+        val telephonyManager =
+            context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+        val operatorName = telephonyManager.networkOperatorName.orEmpty().ifBlank {
+            telephonyManager.simOperatorName.orEmpty()
+        }
+        return operatorName.ifBlank { context.getString(R.string.network_mobile) }
     }
 
     private fun getCpuTemperature(): Float? {

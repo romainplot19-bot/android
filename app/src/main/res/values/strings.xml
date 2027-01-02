@@ -15,5 +15,6 @@
     <string name="network_wifi">Wi-Fi</string>
     <string name="network_mobile">Mobile</string>
     <string name="network_offline">Hors ligne</string>
+    <string name="wifi_permission_required">Autoriser le Wi-Fi</string>
     <string name="unavailable">Indisponible</string>
 </resources>
